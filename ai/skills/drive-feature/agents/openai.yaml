@@ -1,0 +1,4 @@
+interface:
+  display_name: "Drive Feature"
+  short_description: "Coordinate Symphony workers through feature delivery"
+  default_prompt: "Use $drive-feature to deliver the agreed feature with Symphony workers and verify the integrated result."
