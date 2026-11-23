@@ -272,6 +272,7 @@ All keybindings are designed to avoid conflicts with macOS system shortcuts. See
 
 **Window Management:** `Ctrl+Alt+Cmd` + arrow keys or numbers (1-6)  
 **App Launcher:** `Option` + number (1-6) or Escape  
+**Grok:** `Option+Shift+4`\
 **Window Grid:** `Ctrl+Escape`  
 **System Info:** `Ctrl+Alt+Cmd+I`  
 **Reload Config:** `Ctrl+Alt+Cmd+R`  

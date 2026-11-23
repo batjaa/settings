@@ -155,6 +155,7 @@ Install:andUse("AppLauncher",
     hotkeys = {
       ["2"] = "TradingView",
       ["3"] = "Discord",
+      ["4"] = "Grok Bot",           -- Option+Shift+4: Grok
     }
   }
 )
