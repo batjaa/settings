@@ -1,0 +1,21 @@
+{
+	"ignored_packages":
+	[
+		"Vintage",
+	],
+	"index_files": true,
+	// Keep caches and dependencies out of the index if a broad folder such as
+	// ~ is opened. Sublime already skips files ignored by git.
+	"index_exclude_patterns":
+	[
+		"*.log",
+		"*/node_modules/*",
+		"*/.venv/*",
+		"*/vendor/*",
+		"*/target/*",
+		"*/.next/*",
+		"*/Library/*",
+		"*/.cache/*",
+		"*/.local/*",
+	],
+}

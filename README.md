@@ -97,7 +97,7 @@ open /Applications/Hammerspoon.app
 | `iterm2/` | iTerm2 color schemes and profiles |
 | `karabiner/` | Karabiner-Elements keyboard customization |
 | `keyboard/` | Keychron Q1 keyboard configuration and keymaps |
-| `sublime/` | Sublime Text snippets and settings |
+| `sublime/` | Sublime Text snippets and user settings; settings installed by `bootstrap.sh` |
 | `cursor/` | Cursor user settings, installed by `bootstrap.sh` |
 | `git/` | Git merge tool and advanced git configurations |
 | `bin/` | Custom executable scripts |
@@ -343,6 +343,9 @@ export PATH="$HOME/bin:$PATH"
 See `git/readme.md` for configuring Sublime Merge as your git diff/merge tool.
 
 ### Sublime Text Setup
+
+`bootstrap.sh` installs `sublime/Preferences.sublime-settings`, which keeps caches and
+dependencies out of the symbol index. Open individual repos rather than `~`.
 
 See `sublime/readme.md` for:
 - Package Control installation

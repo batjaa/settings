@@ -4,7 +4,8 @@ cd "$(dirname "${BASH_SOURCE}")";
 
 function doIt() {
     mkdir -p ~/.codex ~/.claude ~/.config/nvim ~/.config/tmux \
-        ~/Library/Application\ Support/Cursor/User;
+        ~/Library/Application\ Support/Cursor/User \
+        ~/Library/Application\ Support/Sublime\ Text/Packages/User;
     rsync --exclude ".git/" \
         --exclude ".DS_Store" \
         --exclude ".macos" \
@@ -25,6 +26,9 @@ function doIt() {
     rsync -avh --no-perms \
         cursor/settings.json \
         ~/Library/Application\ Support/Cursor/User/settings.json;
+    rsync -avh --no-perms \
+        sublime/Preferences.sublime-settings \
+        ~/Library/Application\ Support/Sublime\ Text/Packages/User/Preferences.sublime-settings;
     ./bin/ai-sync --home;
     source ~/.bash_profile;
 }

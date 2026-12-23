@@ -38,6 +38,9 @@ Win/Linux: ctrl+shift+p, Mac: cmd+shift+p
 
 ### User settings
 
+`bootstrap.sh` installs [Preferences.sublime-settings](Preferences.sublime-settings), overwriting
+the live file, so add lasting changes there. Optional appearance settings:
+
 ```json
 "font_size": 13,
 // The number of spaces a tab is considered equal to
