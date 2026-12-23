@@ -6,7 +6,17 @@
     "padding": 0
   },
   "enabledPlugins": {
-    "frontend-design@claude-plugins-official": false
+    "frontend-design@claude-plugins-official": false,
+    "stripe@claude-plugins-official": true,
+    "cloudflare@cloudflare": true
+  },
+  "extraKnownMarketplaces": {
+    "cloudflare": {
+      "source": {
+        "source": "github",
+        "repo": "cloudflare/skills"
+      }
+    }
   },
   "effortLevel": "xhigh",
   "tui": "fullscreen",
@@ -16,43 +26,16 @@
     "defaultMode": "auto"
   },
   "skillOverrides": {
-    "adapt": "off",
-    "agents-sdk": "off",
-    "animate": "off",
-    "audit": "off",
     "autoplan": "off",
-    "bolder": "off",
     "cco": "off",
-    "clarify": "off",
-    "cloudflare": "off",
-    "cloudflare-email-service": "off",
-    "cloudflare-one": "off",
-    "cloudflare-one-migrations": "off",
-    "colorize": "off",
     "copy-gstack": "off",
     "create-pr": "off",
-    "delight": "off",
     "design-review": "off",
     "devex-review": "off",
-    "distill": "off",
-    "durable-objects": "off",
     "eng-review": "off",
-    "extract": "off",
-    "harden": "off",
-    "normalize": "off",
-    "onboard": "off",
-    "optimize": "off",
     "plan-design-review": "off",
     "plan-devex-review": "off",
-    "polish": "off",
     "pr-create": "off",
-    "pr-review": "off",
-    "quieter": "off",
-    "sandbox-sdk": "off",
-    "teach-impeccable": "off",
-    "turnstile-spin": "off",
-    "web-perf": "off",
-    "workers-best-practices": "off",
-    "wrangler": "off"
+    "pr-review": "off"
   }
 }

@@ -94,6 +94,19 @@ bin/ai-sync version
 
 `AI_SYNC_VERSION` supplies the packaged version; local runs report `dev`.
 
+## Third-Party Plugins And Skills
+
+These come from their vendors and are not managed by `ai-sync`. Claude's enabled
+plugins and extra marketplaces are recorded in `.claude/settings.json`, which
+`bootstrap.sh` copies over `~/.claude/settings.json`; add new ones there too.
+
+| Name | Install | Update |
+|------|---------|--------|
+| Stripe (Claude) | `claude plugin install stripe@claude-plugins-official` | `claude plugin marketplace update claude-plugins-official`, then `claude plugin update stripe@claude-plugins-official` |
+| Cloudflare (Claude) | `claude plugin marketplace add cloudflare/skills`, then `claude plugin install cloudflare@cloudflare` | `claude plugin marketplace update cloudflare`, then `claude plugin update cloudflare@cloudflare` |
+| Cloudflare (Codex) | `codex plugin marketplace add cloudflare/skills`, then `codex plugin add cloudflare@cloudflare` | See `codex plugin --help` |
+| Impeccable (both) | `npx impeccable install` | `npx impeccable update --global --no-hooks` |
+
 ## Refreshing Imported Skills
 
 [upstreams.json](upstreams.json) records the upstream commit, source tree and local
