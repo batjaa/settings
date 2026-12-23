@@ -3,6 +3,8 @@ name: tdd
 description: Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests.
 ---
 
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
+
 # Test-Driven Development
 
 TDD is the red → green loop. This skill is the reference that makes that loop produce tests worth keeping: what a good test is, where tests go, the anti-patterns, and the rules of the loop. Every section applies on every cycle — consult them before and during the loop, not after.
@@ -21,7 +23,9 @@ A **seam** is the public boundary you test at: the interface where you observe b
 
 **Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user — in the PRD pipeline, `/to-spec` already agreed them in the spec's Testing Decisions; use those. No test is written at an unconfirmed seam. You can't test everything — agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
 
-Ask: "What's the public interface, and which seams should we test?"
+Ask only for unresolved seams: "What's the public interface, and which seams should we test?" Do not reconfirm seams already accepted in the spec or current session.
+
+If the interface itself is unclear, evaluate the module boundary first: a deep module hides substantial behavior behind a small public interface; a seam is where that behavior can be exercised; an adapter isolates an external dependency. Consult an available codebase-design reference when useful, but do not require another skill to apply these definitions.
 
 ## Anti-patterns
 

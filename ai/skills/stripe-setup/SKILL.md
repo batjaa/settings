@@ -5,6 +5,8 @@ disable-model-invocation: true
 argument-hint: [cashier|connect|checkout]
 ---
 
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
+
 # Stripe Setup for Laravel
 
 Configure Stripe integration in a Laravel project. Argument determines the integration type:

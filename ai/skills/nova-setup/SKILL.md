@@ -4,6 +4,8 @@ description: This skill should be used when the user asks to "set up Nova", "ins
 disable-model-invocation: true
 ---
 
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
+
 # Laravel Nova Setup
 
 Install and configure Laravel Nova as the admin panel for a Laravel project.

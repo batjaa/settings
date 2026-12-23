@@ -1,296 +1,98 @@
 ---
 name: copy-gstack
-version: 1.0.0
-description: |
-  Sync selected gstack skills from the user's local clone at ~/git/gstack into
-  ~/.claude/skills/, stripping gstack runtime scaffolding (preamble bash,
-  gbrain, telemetry, voice/writing-style boilerplate, codex dispatch, browse/
-  design binary calls). Each managed skill has its own handling rules.
-  Use when asked to "update gstack skills", "resync gstack", "copy-gstack",
-  "refresh my gstack skills", or after pulling a new gstack release.
-allowed-tools:
-  - Bash
-  - Read
-  - Grep
-  - Glob
-  - Edit
-  - Write
-  - AskUserQuestion
+version: 2.0.0
+description: Refresh the existing gstack-derived skills in this settings repository from upstream, preserving local forks and removing provider/runtime dependencies, then validate and sync them to configured agents. Use for update gstack skills, resync gstack, or copy-gstack requests.
 ---
 
-# Copy gstack skills
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
 
-This skill keeps a curated set of skills sourced from `~/git/gstack` in sync
-with `~/.claude/skills/`. The source skills carry a lot of gstack runtime
-scaffolding (preamble bash, gbrain context queries, telemetry, codex dispatch,
-browse/design binary calls). This skill orchestrates a re-clean and re-install
-whenever the source repo updates.
+# Refresh gstack skills
 
-**Do NOT skip phases.** Each phase has a `**STOP.**` gate — the user must
-approve before moving to the next.
+The canonical source is `ai/skills/` in the user's settings repository. Locate
+that repository from the current workspace or the installed skill's provenance;
+if it is unavailable, ask for its location. Never update only a rendered home
+copy: the next sync would erase it.
 
----
+A request to update these skills authorizes inspection, comparison, compatible
+edits, validation, and installation. Do not add per-phase or per-skill approval
+prompts. Ask only when an upstream change conflicts with an unresolved user
+choice. Existing documented customizations win by default.
 
-## Managed Skills
+## Managed set and local contracts
 
-| Skill | Source in gstack | Special handling |
+Read `ai/upstreams.json` for repositories, reviewed revisions, source paths and
+local decisions. Refresh only skills already listed there; do not install newly
+introduced or previously retired skills implicitly.
+
+| Local skill | Upstream source | Preserve |
 |---|---|---|
-| `plan-ceo-review` | `plan-ceo-review/` | Standard clean |
-| `plan-design-review` | `plan-design-review/` | Standard clean |
-| `plan-devex-review` | `plan-devex-review/` | Inline `dx-hall-of-fame.md` |
-| `plan-eng-review` | `plan-eng-review/` | Restructure to 11-section shape |
-| `autoplan` | `autoplan/` | CEO → design → eng pipeline only (DX phase dropped by user choice) |
-| `design-review` | `design-review/` | Reframe `$B`/`$D` binary calls as prose |
-| `devex-review` | `devex-review/` | Inline `dx-hall-of-fame.md` |
-| `eng-review` | `review/` | **Renamed** from `review` to `eng-review`; inline all `specialists/*.md` and `checklist.md`/`design-checklist.md`/`TODOS-format.md` |
-| `design-consultation` | `design-consultation/` | Standard clean |
-| `design-html` | `design-html/` | **Vendor** `vendor/pretext.js` alongside; preserve all Pretext API references and CDN fallback |
-| `qa` | `qa/` | Inline `references/issue-taxonomy.md` and `templates/qa-report-template.md`; replace `$B` browse calls with tool-agnostic prose |
-| `office-hours` | `office-hours/` | **PORT ONLY.** User's local v3.x.x is a polished fork. Do not overwrite. Diff and surface only substantive new content (new questions, sharper framings, anti-sycophancy rules). User cherry-picks. |
+| plan-ceo-review | plan-ceo-review | Four scope modes and explicit scope decisions |
+| plan-design-review | plan-design-review | Seven review passes; existing design system |
+| plan-devex-review | plan-devex-review | Eight passes and inline Hall of Fame references |
+| plan-eng-review | plan-eng-review | Local eleven-section engineering review |
+| autoplan | autoplan | CEO → design (if UI) → eng; no DX phase |
+| design-review | design-review | Available browser tools; Tailwind when available |
+| devex-review | devex-review | Live evidence with tested/inferred distinctions |
+| eng-review | review | Local name; inline specialist/checklist content |
+| design-consultation | design-consultation | Project-local DESIGN.md and existing instruction file |
+| qa | qa | Available browser tools; inline taxonomy/report template |
+| office-hours | office-hours | Local fork: port compatible improvements in place |
 
----
+`design-html` is retired. Do not restore it or its vendor files. Visual exploration
+uses the local design-explore skill.
 
-## Cleaning Rules (apply to every standard clean)
+## 1. Obtain and compare sources
 
-### Frontmatter — strip these fields
-- `preamble-tier`
-- `interactive`
-- `voice-triggers`
-- `triggers`
-- `benefits-from`
-- `gbrain` (entire block)
+1. Inspect canonical and rendered copies for local edits. Preserve differences
+   before installation; never overwrite a divergent home copy without reconciling it.
+2. Read upstream in an isolated checkout pinned to a commit. Prefer a fresh fetch
+   or clone; a stale local VERSION alone cannot establish that nothing changed.
+   Leave the user's upstream worktree, branch and uncommitted changes untouched.
+3. Compare each source with the last reviewed revision when available. Read source
+   templates and referenced sections, specialists, checklists, and assets. Generated
+   upstream markdown may duplicate expanded sections; review each source once.
+4. Compare with the canonical skill semantically. Classify substantive additions,
+   runtime-only changes, and conflicts with local contracts. A matching filename
+   or version is not evidence of content parity.
 
-Keep only: `name`, `version` (reset to `1.0.0` for fresh installs; bump for updates), `description`, `allowed-tools`.
+## 2. Port compatible improvements
 
-Drop the `(gstack)` suffix from the description.
+Edit canonical files in place. Preserve unique methodology, useful rubrics,
+examples and outputs. Do not replace a customized skill wholesale. Bump local
+versions for substantive content changes, when the skill has a version field.
 
-### Body — strip these wholesale
-- The leading `## Preamble (run first)` bash block (~70-100 lines)
-- All `{{...}}` resolver placeholders: `{{PREAMBLE}}`, `{{GBRAIN_CONTEXT_LOAD}}`, `{{BRAIN_PREFLIGHT}}`, `{{SECTION_INDEX:...}}`, `{{BENEFITS_FROM}}`, `{{BASE_BRANCH_DETECT}}`, `{{REDACT_*}}`, etc.
-- All references to `~/.claude/skills/gstack/bin/*` binaries: `gstack-update-check`, `gstack-config`, `gstack-repo-mode`, `gstack-slug`, `gstack-review-log`, `gstack-diff-scope`, `gstack-next-version`, etc.
-- The `$B` shorthand (gstack browse binary) and `$D` shorthand (gstack design binary). Reframe as tool-agnostic prose: *"use your screenshot or browser tooling"*, *"produce self-contained HTML+Tailwind"*.
-- All references to `~/.gstack/` paths, session files, telemetry, learnings, `attempts.jsonl`.
-- All shared-preamble sections wholesale (these appear identically in every gstack skill):
-  - `Plan Mode Safe Operations`
-  - `Skill Invocation During Plan Mode`
-  - `Skill routing`
-  - `AskUserQuestion Format` (the tool-resolution one — the per-skill ones stay)
-  - `Artifacts Sync`
-  - `Model-Specific Behavioral Patch`
-  - `Voice`
-  - `Context Recovery`
-  - `Writing Style`
-  - `Completeness Principle — Boil the Lake`
-  - `Confusion Protocol`
-  - `Continuous Checkpoint Mode`
-  - `Context Health`
-  - `Question Tuning`
-  - `Repo Ownership — See Something, Say Something`
-  - `Search Before Building`
-  - `Completion Status Protocol`
-  - `Operational Self-Improvement`
-  - `Telemetry (run last)`
-  - `Plan Status Footer`
-  - `Brain Context (preflight)`
-  - `Prerequisite Skill Offer`
-- The `<!-- AUTO-GENERATED from SKILL.md.tmpl -->` comments.
-- "Outside Voice" / codex parallel-review phases (gstack codex dispatcher dependent). Keep at most a one-line "you may seek a second opinion from another AI tool".
-- Greptile integration / triage references.
-- Slash-name cross-references to other gstack skills (`/spec`, `/ship`, `/cso`, `/sync-gbrain`, etc.). Rewrite as plain skill names or drop.
-- **Promotional / upsell blocks.** Any "personal note from me, Garry Tan", "Garry's Note", YC apply pitch (`ycombinator.com/apply?ref=gstack`), or similar GStack/YC marketing content. Strip the entire block — including surrounding `---` separators and any "One more thing." framing that introduces it.
-- **Hardcoded `~/.gstack/` write paths.** Replace any instruction that writes output to `~/.gstack/<anything>/` with a project-local equivalent: prefer `./docs/<skill-name>/`, fall back to the current working directory. The skill must never write outside the current working directory tree.
+Strip upstream preambles, template resolvers, telemetry, session persistence,
+learning caches, promotional blocks, automatic model dispatch, browser/design
+binary dependencies, and plan-mode bypass instructions. Replace runtime behavior
+with the shared contract, without importing its upstream implementation.
 
-### Body — keep
-- The skill's unique behavior: phases, sections, mode selection, scoring rubrics, ASCII diagrams, tables, example output formats.
-- The `**STOP.** AskUserQuestion per issue.` pattern at section boundaries (this matches the `plan-ceo-review` style template).
-- Plain git/gh commands: `git log`, `git diff`, `gh pr view`.
+- Express questions, searches, file edits, browser use and delegation as capabilities.
+  Preserve the actual decision or verification requirement and give a fallback.
+- Distinguish interactive reviews from delegated auto-decisions; carry prior answers
+  across passes. Avoid repeated approval of the same necessary follow-through.
+- Resolve other skills through the session catalog. Keep supporting file links
+  relative to the skill; use project-local paths for output artifacts.
+- Do not require a particular provider instruction filename. Use applicable project
+  guidance; preserve the user's diagram and Tailwind conventions.
+- Keep eng-review specialists inline, including new relevant specialist criteria;
+  exclude external dispatcher and telemetry mechanics.
+- For office-hours, preserve its current structure and voice. Port compatible
+  questions, evidence checks and pushback patterns; record rejected changes.
 
-### Style reference for output
-`/Users/batjaa/.claude/skills/plan-ceo-review/SKILL.md` is the canonical style example. Match its frontmatter shape, prose density, and section pattern.
+## 3. Record, verify and install
 
----
+Update `ai/upstreams.json` with the exact reviewed commit, source paths and local
+exceptions. Record a concise per-skill disposition in `ai/UPSTREAM-REVIEW.md`:
+what was ported, already present, or deliberately excluded. Preserve upstream
+license notices under `ai/licenses/`.
 
-## Phase 1: Pre-flight
+Run `bin/ai-sync --check` and the sync tests documented in `ai/README.md`. Repair
+ordinary validation failures and rerun; do not ask the user to debug imports.
+For interaction changes, exercise structured-input, chat-only, asynchronous,
+already-authorized and unanswered-decision scenarios using
+`ai/tests/skill-runtime-scenarios.md`. Report live tests separately from simulations.
 
-### 1A. Confirm source repo state
-
-```bash
-cd ~/git/gstack
-git status
-git rev-parse HEAD
-cat VERSION
-```
-
-If working tree is dirty, ask the user whether to:
-- stash and proceed (preferred — easy to recover)
-- discard (only if user confirms changes are throwaway)
-- abort
-
-If the local branch is behind `origin/main`, ask the user whether to pull. If they say yes:
-
-```bash
-git pull --ff-only origin main
-```
-
-If the pull is not fast-forward (diverged), STOP and surface the situation.
-
-### 1B. Snapshot current installed versions
-
-For each managed skill, capture the current `version:` field and last-modified time of `~/.claude/skills/<name>/SKILL.md`. Build a small table the user can see:
-
-```
-SKILL                  INSTALLED VERSION   LAST UPDATED
-plan-ceo-review        2.0.0               2026-03-29
-plan-eng-review        1.0.0               2026-06-07
-...
-```
-
-**STOP.** Show the user the snapshot, the source `HEAD`, and the source `VERSION`. AskUserQuestion: *"Proceed to detect changes?"*
-
----
-
-## Phase 2: Change detection
-
-For each managed skill, determine whether the source has changed since the last sync. Heuristic (no persisted state across runs):
-
-1. Read source `<skill>/SKILL.md.tmpl` (and `sections/*.md`, `specialists/*.md`, etc. where present).
-2. Read installed `~/.claude/skills/<skill>/SKILL.md`.
-3. Compute a rough signal: do any non-scaffolding lines in source differ from the installed prose? Use `grep -v` to filter out lines matching `{{...}}`, `gstack-`, `~/.gstack/`, `$B`, `$D`, then diff the remaining.
-
-Classify each skill as:
-- **NO CHANGE** — installed prose covers all current source prose
-- **MINOR CHANGE** — small additions/edits to existing sections
-- **MAJOR CHANGE** — new sections, restructured methodology, materially different behavior
-
-For each MINOR/MAJOR, summarize in 1-3 bullets what changed.
-
-For `office-hours` specifically (PORT-ONLY rule): always run the logical-diff sub-routine described below, even if the file hash is unchanged from last time. The user's installed version is a polished fork; we never overwrite, only surface candidates.
-
-**STOP.** Present a single table:
-
-```
-SKILL                  CHANGE LEVEL   SUMMARY
-plan-eng-review        MINOR          New "test coverage diagram" example added
-review (→ eng-review)  MAJOR          New "data migration" specialist added
-office-hours           PORT-ONLY      2 new pushback patterns surfaced (see detail)
-qa                     NO CHANGE      —
-...
-```
-
-AskUserQuestion per non-NO-CHANGE skill: *"Update this skill?"* — one question per skill, not batched. Default to YES for MINOR, ASK for MAJOR.
-
----
-
-## Phase 3: Per-skill apply
-
-For each skill the user approved in Phase 2, perform the appropriate workflow:
-
-### 3A. Standard clean (most skills)
-
-1. Read source `<skill>/SKILL.md.tmpl` and any associated `sections/` / `specialists/` / `templates/` / `references/` files.
-2. Produce a cleaned SKILL.md applying ALL the Cleaning Rules above.
-3. Write to `~/.claude/skills/<skill>/SKILL.md`. Bump `version:` (e.g. `1.0.0` → `1.1.0` for minor, `2.0.0` for major).
-4. Verify: frontmatter parses, no `{{...}}` placeholders, no `~/.gstack/` paths, no `$B`/`$D`, no `gstack-` binary references.
-
-### 3B. `eng-review` (renamed from `review`)
-
-Same as Standard clean, but:
-- Source is `review/`, destination is `eng-review/`.
-- Set `name: eng-review` in frontmatter (NOT `review`).
-- Inline ALL `specialists/*.md` (api-contract, data-migration, maintainability, performance, red-team, security, testing) as subsections.
-- Inline `checklist.md`, `design-checklist.md`, `TODOS-format.md`.
-- Drop `greptile-triage.md` entirely.
-- Do NOT create `~/.claude/skills/eng-review/specialists/` or similar subdirs — everything goes inline.
-
-### 3C. `design-html` (vendor preservation)
-
-Same as Standard clean, but:
-- Preserve ALL Pretext API references, the smart routing table, the four wiring patterns, the API cheatsheet, and the CDN-fallback wiring (`https://esm.sh/@chenglou/pretext`).
-- Copy the vendor file:
-
-```bash
-mkdir -p ~/.claude/skills/design-html/vendor
-cp ~/git/gstack/design-html/vendor/pretext.js ~/.claude/skills/design-html/vendor/pretext.js
-```
-
-- Rewrite local-vendor lookup paths to `~/.claude/skills/design-html/vendor/pretext.js`.
-
-### 3D. `office-hours` (PORT-ONLY)
-
-Do NOT overwrite. The user's installed version is a polished fork. Instead:
-
-1. Read installed `~/.claude/skills/office-hours/SKILL.md`.
-2. Read source `~/git/gstack/office-hours/SKILL.md.tmpl` and `sections/design-and-handoff.md`.
-3. Logical diff: find content in source that is NOT in installed, filtering out:
-   - All gstack-runtime hooks (gbrain, telemetry, codex dispatch, session storage)
-   - Style-only rewrites (voice changes without content change)
-   - Auto-generated section-index machinery
-4. Classify findings as:
-   - **High signal** — new questions, sharper framings, new pushback patterns, methodology improvements
-   - **Marginal** — borderline content, possibly tangled with runtime
-   - **Skip** — pure gstack-runtime additions
-5. Present each High signal item via AskUserQuestion (one per question, NOT batched). For each: source file + line range, one-sentence description, one-sentence why-it-matters.
-6. For each YES, edit installed SKILL.md in place, slotting the addition into the most natural existing section. Match local v3.x voice (terse, direct, no gstack jargon). Do NOT add gstack-specific paths, binaries, or telemetry. **Reject any candidate that introduces a promotional block (Garry's Note / YC apply pitch) or a `~/.gstack/` write path** — these are auto-strip targets even when surfaced as "new content."
-7. After all approved ports, bump `version:` minor (e.g. `3.1.0` → `3.2.0`).
-
-### 3E. `autoplan` (pipeline composition)
-
-The user chose CEO → design → eng (no DX phase). If they later say they want DX in the pipeline, this rule changes — until then, drop any `plan-devex-review` step the source introduces and keep the pipeline 3-stage.
-
----
-
-## Phase 4: Verification
-
-For every skill written or edited:
-
-1. Read back the first 30 lines and confirm frontmatter shape: only `name`, `version`, `description`, `allowed-tools`.
-2. `grep -n` for each of these in the body and confirm zero hits (or only safe incidental references):
-   - `{{`
-   - `gstack-` (case-insensitive — should not appear in any binary call)
-   - `~/.gstack/`
-   - `\$B\b` / `\$D\b`
-   - `preamble-tier`
-   - `voice-triggers`
-   - `gbrain:`
-   - `Garry Tan` / `Garry's Note` / `ycombinator.com/apply` (promotional content — auto-strip)
-3. Confirm `eng-review` (if updated) has no `specialists/` subdirectory next to it — content was inlined.
-4. Confirm `design-html` (if updated) has `vendor/pretext.js` present and the size matches source.
-
-If any check fails, STOP and surface the file + line. Do NOT silently fix.
-
----
-
-## Phase 5: Summary report
-
-Print a single table:
-
-```
-SKILL                  ACTION             OLD VERSION   NEW VERSION   LINES
-plan-eng-review        UPDATED            1.0.0         1.1.0         467 → 489
-eng-review             UPDATED            1.0.0         1.1.0         1049 → 1083
-office-hours           PATCHED            3.1.0         3.2.0         344 → 360
-qa                     UNCHANGED          1.0.0         1.0.0         532
-...
-```
-
-And one line per skill on what materially changed (for the UPDATED/PATCHED rows).
-
-Do NOT make any commits in `~/git/gstack`. Do NOT push anything. This skill only writes to `~/.claude/skills/`.
-
----
-
-## Operating Rules
-
-1. **Always read CLAUDE.md / TODOS.md / MEMORY.md context first** if the user's prompt mentions a specific concern (e.g. "watch out for my Laravel changes").
-2. **Never bulk-overwrite without diffing first.** The user's installed copies may have hand-edits.
-3. **Never run `git commit`/`git push` in `~/git/gstack`.** This skill is read-only against the source repo.
-4. **Never delete the vendor file** for `design-html` even if it's missing from source — the user explicitly opted in to vendor it.
-5. **The Cleaning Rules list is the source of truth.** If gstack adds a new shared-preamble section in the future, surface it during Phase 2 as a "candidate strip target" so the user can extend this skill's rules.
-6. **Frontmatter `version:` bumps:** minor for content additions, major if the skill's behavior contract changes (e.g. autoplan dropping a phase, eng-review adding a specialist).
-7. **One AskUserQuestion at a time.** Never batch multiple decisions into a single prompt.
-
----
-
-## When to skip the skill entirely
-
-If `~/git/gstack` is not present, or the source `VERSION` is the same as the file you last saw AND no managed skill has been touched in the last sync's snapshot, tell the user the cleanest answer: *"Nothing to update — gstack at vX.Y.Z.0 is already mirrored."*
+Run `bin/ai-sync --all` after reconciling installed changes. Verify both configured
+providers receive the skills, linked runtime contract, and supporting resources.
+Summarize changed skills, retained customizations, upstream revisions, and checks.
+Do not commit in upstream repositories or push changes unless the user asked.

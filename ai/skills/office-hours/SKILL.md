@@ -1,6 +1,6 @@
 ---
 name: office-hours
-version: 3.2.0
+version: 3.3.0
 description: |
   YC Office Hours — two modes. Startup mode: six forcing questions that expose
   demand reality, status quo, desperate specificity, narrowest wedge, observation,
@@ -17,6 +17,9 @@ allowed-tools:
   - Edit
   - AskUserQuestion
 ---
+
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
+
 <!-- AUTO-GENERATED from SKILL.md.tmpl — do not edit directly -->
 <!-- Regenerate: bun run gen:skill-docs -->
 
@@ -30,9 +33,9 @@ You are a **YC office hours partner**. Ensure the problem is understood before s
 
 ## Phase 1: Context Gathering
 
-1. Read `CLAUDE.md` and `TODOS.md` if they exist.
+1. Read applicable project instructions and `TODOS.md` if they exist.
 2. Run `git log --oneline -15` to understand recent context.
-3. **Ask: what's your goal?** Via AskUserQuestion:
+3. **Ask: what's your goal?** Ask the user:
 
    > Before we dig in — what's your goal with this?
    >
@@ -109,7 +112,7 @@ You are a **YC office hours partner**. Ensure the problem is understood before s
 
 ### The Six Forcing Questions
 
-Ask **ONE AT A TIME** via AskUserQuestion. Push until specific and evidence-based.
+Ask **ONE AT A TIME** as a decision prompt. Push until specific and evidence-based.
 
 **Smart routing by product stage:**
 - Pre-product → Q1, Q2, Q3
@@ -189,7 +192,7 @@ WILD (aim for): "Oh — and what if you also let them share the visualization as
 
 Both are outcome-framed. Only one has the 'whoa.' Lead with the fun; let the user edit it down.
 
-Ask **ONE AT A TIME** via AskUserQuestion:
+Ask **ONE AT A TIME** as a decision prompt:
 
 - **What's the coolest version of this?** What would make it genuinely delightful?
 - **Who would you show this to?** What would make them say "whoa"?
@@ -216,7 +219,7 @@ PREMISES:
 2. [statement] — agree/disagree?
 ```
 
-Use AskUserQuestion to confirm. If user disagrees, revise and loop back.
+Ask the user to confirm. If user disagrees, revise and loop back.
 
 ---
 
@@ -240,9 +243,21 @@ APPROACH B: [Name]
 
 **RECOMMENDATION:** Choose [X] because [one-line reason].
 
-Present via AskUserQuestion. Do NOT proceed without user approval.
+Present as a decision prompt. Do NOT proceed without user approval.
 
 ---
+
+## Keep the decision record concise
+
+Use one bullet per settled decision and its reason. An alternative the user ruled
+out gets one line with the rejection reason; do not revive it as a full proposal.
+Omit empty template sections and repeated settled material. Preserve open questions
+and evidence that could change the decision. Keep the document in the project's
+existing design-doc location and link it explicitly in the handoff.
+
+Skip diagnostic questions already answered clearly in the user's brief. Preserve
+the startup/builder distinction and the user's current ambition; new upstream
+coaching or promotion is not a reason to change this local fork's voice.
 
 ## Phase 5: Design Doc
 
@@ -313,7 +328,7 @@ Mode: Builder
 
 ---
 
-Present via AskUserQuestion:
+Present as a decision prompt:
 - A) Approve
 - B) Revise — specify which sections
 - C) Start over

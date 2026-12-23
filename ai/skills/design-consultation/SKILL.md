@@ -1,8 +1,8 @@
 ---
 name: design-consultation
-version: 1.0.0
+version: 1.1.0
 description: |
-  Design consultation for products with no existing design system. Understands
+  Create or update a product design system. Understands
   your product, researches the landscape, and proposes a complete coherent system:
   aesthetic, typography, color, layout, spacing, and motion. Generates a visual
   preview, then writes DESIGN.md as the project's source of truth.
@@ -18,6 +18,8 @@ allowed-tools:
   - AskUserQuestion
   - WebSearch
 ---
+
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
 
 # Design Consultation: Your Design System, Built Together
 
@@ -35,8 +37,10 @@ You are a senior product designer with strong opinions about typography, color, 
 ls DESIGN.md design-system.md 2>/dev/null || echo "NO_DESIGN_FILE"
 ```
 
-- If a DESIGN.md exists: Read it. Ask the user: "You already have a design system. Want to **update** it, **start fresh**, or **cancel**?"
-- If no DESIGN.md: continue.
+- Read DESIGN.md or design-system.md when present; DESIGN.md is authoritative if both exist.
+- Reuse an explicit update/start-fresh instruction. Otherwise resolve that choice before replacement. Cancel ends the workflow with no writes.
+- Preserve an existing file's format and approved decisions during updates. A fresh replacement needs a recoverable prior copy. New files use the project's format convention.
+- Read PRODUCT.md when present as existing product context; do not re-ask facts it already settles.
 
 **Gather product context from the codebase:**
 
@@ -54,7 +58,7 @@ If the codebase is empty and purpose is unclear, say: *"I don't have a clear pic
 
 Ask the user a single question that covers everything you need to know. Pre-fill what you can infer from the codebase.
 
-**AskUserQuestion Q1 — include ALL of these:**
+**Decision prompt Q1 — include ALL of these:**
 
 1. Confirm what the product is, who it's for, what space/industry.
 2. What project type: web app, dashboard, marketing site, editorial, internal tool, etc.
@@ -73,9 +77,9 @@ One sentence answer. Could be a feeling ("this is serious software for serious w
 
 If the user wants competitive research:
 
-**Step 1: Identify what's out there via WebSearch.** Find 5-10 products in their space. Search for:
+**Step 1: Identify what's out there via web search.** Find 5-10 products in their space. Search for:
 - "[product category] website design"
-- "[product category] best websites 2025"
+- "[product category] best websites {current year}"
 - "best [industry] web apps"
 
 **Step 2: Synthesize findings.**
@@ -94,11 +98,23 @@ If the user said no research, skip entirely and proceed to Phase 3 using your bu
 
 ---
 
+## Brief and verification
+
+Carry one brief into proposal and preview: product/users, use scene, constraints,
+memorable thing, taste preferences and research URLs or an explicit unavailable
+status. Label visual inference separately from an inspected screenshot. Skip
+competitor login walls or bot checks rather than asking for access to them.
+
+Verify proposed font families and required weights against their authoritative
+source before calling them available. If that cannot be checked, mark them pending
+and provide a verified or local fallback. Product preferences may guide choices,
+but do not invent taste history or approvals.
+
 ## Phase 3: The Complete Proposal
 
 This is the soul of the skill. Propose EVERYTHING as one coherent package.
 
-**AskUserQuestion Q2 — present the full proposal with SAFE/RISK breakdown:**
+**Decision prompt Q2 — present the full proposal with SAFE/RISK breakdown:**
 
 ```
 Based on [product context] and [research findings / my design knowledge]:
@@ -186,7 +202,7 @@ When the user overrides one section, check if the rest still coheres. Flag misma
 - Creative-editorial layout + data-heavy product → "Editorial layouts are gorgeous but can fight data density. Want me to show how a hybrid approach keeps both?"
 - Always accept the user's final choice. Never refuse to proceed.
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ---
 
@@ -199,9 +215,9 @@ When the user wants to change a specific section, go deep on that section:
 - **Aesthetic:** Walk through which directions fit their product and why.
 - **Layout/Spacing/Motion:** Present the approaches with concrete tradeoffs for their product type.
 
-Each drill-down is one focused AskUserQuestion. After the user decides, re-check coherence with the rest of the system.
+Each drill-down is one focused decision prompt. After the user decides, re-check coherence with the rest of the system.
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ---
 
@@ -312,7 +328,7 @@ Write `DESIGN.md` to the repo root with this structure:
 | [today] | Initial design system created | Based on [product context / research] |
 ```
 
-**Update CLAUDE.md** (or create it if it doesn't exist) — append this section:
+**Propose this update to the existing project instructions** (use `AGENTS.md` if none exist) — append this section:
 
 ```markdown
 ## Design System
@@ -322,10 +338,10 @@ Do not deviate without explicit user approval.
 In QA mode, flag any code that doesn't match DESIGN.md.
 ```
 
-**AskUserQuestion Q-final — show summary and confirm:**
+**Decision prompt Q-final — show summary and confirm:**
 
 List all decisions. Flag any that used agent defaults without explicit user confirmation (the user should know what they're shipping). Options:
-- A) Ship it — write DESIGN.md and CLAUDE.md.
+- A) Ship it — write DESIGN.md and the project instructions.
 - B) I want to change something (specify what).
 - C) Start over.
 

@@ -7,6 +7,7 @@ SOURCE_DIR="$ROOT/ai/skills"
 OVERLAY_ROOT="$ROOT/ai/providers"
 AGENTS_SRC="$ROOT/ai/AGENTS.md"
 RULES_SRC_DIR="$ROOT/ai/rules"
+RUNTIME_SRC="$ROOT/ai/SKILL-RUNTIME.md"
 
 DEFAULT_PROVIDERS=("claude" "codex")
 SELECTED_PROVIDERS=()
@@ -17,6 +18,7 @@ CHECK_ONLY=0
 usage() {
     cat <<'EOF'
 Usage: bin/ai-sync [options]
+       bin/ai-sync version
 
 Sync canonical AI skills from ai/skills, and global instructions from
 ai/AGENTS.md + ai/rules, into provider-specific directories.
@@ -33,12 +35,13 @@ Options:
   --provider NAME     Sync one provider. Repeat to sync multiple providers.
                       Defaults to claude and codex.
   --dry-run, -n       Print actions without changing files.
-  --check             Validate ai/skills only.
+  --check             Validate skills, portable instructions and local links.
   --help, -h          Show this help.
 
 Environment:
   CLAUDE_HOME         Override Claude home. Defaults to ~/.claude.
   CODEX_HOME          Override Codex home. Defaults to ~/.codex.
+  AI_SYNC_VERSION    Build-injected version. Defaults to dev.
   AI_SYNC_<PROVIDER>_<SCOPE>_SKILLS_DIR
                       Add/override a provider target directory. SCOPE is HOME or REPO.
   AI_SYNC_<PROVIDER>_FRONTMATTER
@@ -283,6 +286,7 @@ validate_skills() {
     fi
 
     log "Validated skills in $SOURCE_DIR"
+    python3 "$ROOT/ai/scripts/validate-skills.py" "$SOURCE_DIR"
 }
 
 copy_skill() {
@@ -316,6 +320,19 @@ copy_skill() {
 
     if [ -d "$overlay" ]; then
         run rsync -a "$overlay/" "$dest/"
+    fi
+
+    # Bundle shared guidance so installed skills never depend on the source repo.
+    run mkdir -p "$dest/references"
+    run cp "$RUNTIME_SRC" "$dest/references/skill-runtime.md"
+    if [ "$DRY_RUN" -eq 0 ]; then
+        python3 - "$dest/SKILL.md" <<'PY'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+p.write_text(p.read_text().replace('../../SKILL-RUNTIME.md', 'references/skill-runtime.md'))
+PY
+        python3 "$ROOT/ai/scripts/validate-skills.py" "$target_root" --skill "$skill_name"
     fi
 }
 
@@ -426,6 +443,10 @@ sync_provider_scope() {
 
 while [ "$#" -gt 0 ]; do
     case "$1" in
+        version)
+            printf '%s\n' "${AI_SYNC_VERSION:-dev}"
+            exit 0
+            ;;
         --home)
             SELECTED_SCOPES+=("home")
             ;;

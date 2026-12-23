@@ -5,6 +5,8 @@ disable-model-invocation: true
 argument-hint: [path-to-spec.md]
 ---
 
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
+
 # To Tickets
 
 Break a spec into **tracer-bullet tickets** — vertical slices, each declaring the tickets that block it — and publish them to the repo's tracker as children of one **module parent ticket**.
@@ -12,6 +14,8 @@ Break a spec into **tracer-bullet tickets** — vertical slices, each declaring 
 ## Process
 
 ### 1. Gather context
+
+If a source issue is supplied, read its full body and comments as well as the linked spec.
 
 Read the spec (argument, or the module the conversation is about). Explore the codebase if you haven't. Ticket titles and descriptions use the project's domain vocabulary (`CONTEXT.md`, if present) and respect ADRs in the area being touched. Look for **prefactoring** opportunities — "make the change easy, then make the easy change"; prefactors become the first tickets.
 
@@ -22,7 +26,7 @@ Read the spec (argument, or the module the conversation is about). Explore the c
 - Each slice fits a single fresh context window.
 - Prefactoring first. Give each ticket its **Blocked by** edges; a ticket with no blockers can start immediately.
 
-**Wide refactors are the exception.** One mechanical change whose blast radius spans the codebase (rename a column, retype a shared symbol) can't land as a green vertical slice — sequence it **expand–contract**: an expand ticket adds the new form beside the old; migrate tickets move call sites in batches (per package/directory), each blocked by the expand; a contract ticket deletes the old form, blocked by every migrate batch.
+**Wide refactors are the exception.** One mechanical change whose blast radius spans the codebase (rename a column, retype a shared symbol) can't land as a green vertical slice — sequence it **expand–contract**: an expand ticket adds the new form beside the old; migrate tickets move call sites in batches (per package/directory), each blocked by the expand; a contract ticket deletes the old form, blocked by every migrate batch. If no batch can stay green independently, use a shared integration branch and a final integrate-and-verify ticket blocked by all batches; state that green is required at that final boundary.
 
 ### 3. Quiz the user
 

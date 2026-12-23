@@ -5,6 +5,8 @@ disable-model-invocation: true
 argument-hint: [path-to-prd.md | module or decision to work on]
 ---
 
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
+
 # Wayfinder
 
 A PRD or loose idea has arrived — too big for one session, and the way from here to shipped isn't visible yet. Wayfinder charts that way as a **roadmap of modules**, then works its open decisions one at a time until every module is sharp enough to hand to `/to-spec`.
@@ -59,7 +61,7 @@ Two modes. Either way, **resolve at most one open decision per session** — dep
 
 1. Read the PRD; explore the codebase enough to know what already exists.
 2. **Name the destination** with the user — it fixes scope, so it comes first. Run `/grilling` (one question at a time, recommended answers included) with `/domain-modeling` sharpening terms as they crystallise.
-3. Grill again, **breadth-first** this time: fan out across the whole space for open decisions and module boundaries, a few high-leverage questions at a time — don't go deep on any one thread. If this surfaces no fog and the work fits one spec, skip the map: say so and point at `/to-spec`.
+3. Grill again, **breadth-first** this time: fan out across the whole space for open decisions and module boundaries, one high-leverage question at a time — don't go deep on any one thread. If this surfaces no fog and the work fits one spec, skip the map: say so and point at `/to-spec`.
 4. Write `docs/ROADMAP.md`: modules in dependency order with status (`ready-to-spec` if nothing blocks it, `deciding`/`fog` otherwise), fog sketched into Not yet specified.
 5. Commit it (`docs(roadmap): chart <effort>`). Stop — charting is one session's work.
 
@@ -72,3 +74,14 @@ Two modes. Either way, **resolve at most one open decision per session** — dep
 5. Commit the map update.
 
 Refer to modules and decisions **by name** in everything the user reads — never by bare numbers.
+
+## Decision ownership and scope
+
+Research can establish facts without a live user. Grilling and prototype verdicts
+require the user’s actual input unless those decisions were explicitly delegated;
+an agent must not manufacture the human side of a discussion. Choose an unblocked
+decision: unresolved prerequisites stay pending.
+
+If a decision turns out to be outside the Destination, remove it from the active
+frontier and record its name and exclusion reason under Out of scope. Do not list
+it as a resolved product decision or let it graduate from Not yet specified later.

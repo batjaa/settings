@@ -1,6 +1,6 @@
 ---
 name: eng-review
-version: 1.0.0
+version: 1.1.0
 description: |
   Pre-landing PR review. Analyzes the diff against the base branch for structural
   issues tests don't catch: SQL safety, race conditions, LLM trust boundary
@@ -18,6 +18,8 @@ allowed-tools:
   - AskUserQuestion
   - WebSearch
 ---
+
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
 
 # Pre-Landing PR Review
 
@@ -102,7 +104,7 @@ If a plan / spec markdown file exists for this branch, audit completion against 
    ```bash
    BRANCH=$(git branch --show-current 2>/dev/null | tr '/' '-')
    REPO=$(basename "$(git rev-parse --show-toplevel 2>/dev/null)")
-   for PLAN_DIR in "$HOME/.claude/plans" "docs/designs" ".plans" "plans"; do
+   for PLAN_DIR in "docs/designs" ".plans" "plans"; do
      [ -d "$PLAN_DIR" ] || continue
      PLAN=$(ls -t "$PLAN_DIR"/*.md 2>/dev/null | xargs grep -l "$BRANCH" 2>/dev/null | head -1)
      [ -z "$PLAN" ] && PLAN=$(ls -t "$PLAN_DIR"/*.md 2>/dev/null | xargs grep -l "$REPO" 2>/dev/null | head -1)
@@ -150,6 +152,14 @@ Dispatch:
 **Path concreteness rule.** If a plan item names a concrete filesystem path, classify DONE or NOT DONE based on `[ -f <path> ]`. UNVERIFIABLE is only valid when the path is genuinely abstract.
 
 **Honesty rule.** Code that *handles* a deliverable is not the deliverable itself. Shipping a markdown-extraction library is not the same as shipping the markdown file. When in doubt, prefer UNVERIFIABLE.
+
+### Verify concrete deliverables
+
+A path named in the plan must be checked at that path when accessible. Code that
+produces an artifact does not prove the artifact exists. For content-shape claims,
+look for and run the relevant existing validator. Classify unavailable external
+state as UNVERIFIABLE; distinguish it from an accessible missing deliverable.
+Keep completed fixes and explicit skips through repeated review cycles.
 
 ### Cross-reference against diff
 
@@ -209,12 +219,12 @@ COMPLETION: 5/9 DONE, 1 PARTIAL, 1 NOT DONE, 1 CHANGED, 2 UNVERIFIABLE
 ─────────────────────────────────
 ```
 
-**HIGH-impact discrepancies trigger AskUserQuestion** with options:
+**HIGH-impact discrepancies trigger decision prompt** with options:
 A) Stop and implement missing items
 B) Ship anyway + create P1 TODOs
 C) Intentionally dropped — proceed
 
-**STOP. AskUserQuestion per HIGH-impact discrepancy.**
+**Decision gate: Ask about each unresolved HIGH-impact discrepancy.**
 
 ---
 
@@ -305,9 +315,9 @@ When the diff introduces a new enum value, status string, tier name, or type con
 - **Check allowlists/filter arrays.** Search for arrays containing sibling values (e.g., adding `"revise"` to tiers, find every `%w[quick lfg mega]` and verify `"revise"` is included where needed).
 - **Check `case`/`if-elsif` chains.** Does the new value fall through to a wrong default?
 
-This is the one category where within-diff review is insufficient. Use Grep to find sibling references, then Read each file.
+This is the one category where within-diff review is insufficient. Search for sibling references with available tools, then read each file.
 
-**STOP. AskUserQuestion per critical issue (these are riskier — default to ASK).**
+**Decision gate: Ask about each unresolved critical issue (these are riskier — default to ASK).**
 
 ### Pass 2 — INFORMATIONAL
 
@@ -374,13 +384,33 @@ This is the one category where within-diff review is insufficient. Use Grep to f
 - Check if a built-in solution exists in newer versions.
 - Verify API signatures against current docs.
 
-If WebSearch is unavailable, note it and proceed with in-distribution knowledge.
+If web search is unavailable, note it and proceed with in-distribution knowledge.
 
 ---
 
+## Shared code and simplification advice
+
+Similarity alone is not a defect. Propose shared code only when two actual authored
+callers need the same behavior and the change improves reliability or yields net
+savings. At least one anchor must be in this diff. Trace generated copies back to
+their authored source; generated and third-party copies do not count as callers.
+Show the smallest helper, preserved caller differences, tests, shared-failure risk
+and realistic added/removed lines. Prefer an existing compatible helper.
+
+Review unrequested structure separately: unused flexibility, one-implementation
+abstractions, platform/stdlib duplication, or a shorter equivalent implementation.
+Name what replaces it. Do not recommend removing tests, error paths, input
+validation, security measures or accessibility to reduce line count.
+
+Mark these optional proposals ADVISORY. Keep them separate from defects and score
+penalties; they do not block clean status and are never automatically applied
+without authority covering the refactor. A critical defect remains a defect even
+if mislabeled advisory. Re-read affected callers if evidence changes; retain prior
+accepted/skipped decisions when their contracts and risks remain unchanged.
+
 ## Step 4: Review army — specialist dispatch
 
-After the critical pass, dispatch parallel specialist reviews scoped to what the diff touches. Each specialist reads its own checklist (folded inline below) and produces JSON findings.
+After the critical pass, use parallel specialist reviewers when available and authorized; otherwise run the selected lenses sequentially and disclose that they were not independent reviews. Each specialist reads its own checklist (folded inline below) and produces JSON findings.
 
 ### Specialist selection
 
@@ -483,12 +513,9 @@ Required fields: `severity`, `confidence`, `path`, `category`, `summary`, `speci
 - Docstrings with parameter lists that don't match the current function signature.
 - ASCII diagrams in comments that no longer match the code flow.
 
-**DRY violations**
-
-- Similar code blocks (3+ lines) appearing multiple times within the diff.
-- Copy-paste patterns where a shared helper would be cleaner.
-- Configuration or setup logic duplicated across test files.
-- Repeated conditional chains that could be a lookup table.
+**Duplicated behavior with defects**
+- Flag divergent copies only when they cause an incorrect result, miss required error handling, or violate a shared contract.
+- Similar syntax and repeated line counts alone are not defects; optional helper extractions belong to the shared-code advisory pass.
 
 **Conditional side effects**
 
@@ -818,21 +845,28 @@ This is NOT a checklist review. This is adversarial analysis. You receive the ot
    - Look for issues at integration boundaries.
    - Look for issues that only manifest in specific deployment configurations.
 
+### Requested coverage diagrams
+
+When a coverage diagram is requested, read the named source and tests directly.
+Show one root per public or changed function, and put TESTED or GAP on the same
+branch as its actual input/error path. Name the owning function and test evidence;
+a summary table alone is not branch coverage evidence.
+
 ### Merging specialist findings
 
-After all specialists complete:
+After selected reviewer passes complete (parallel or sequential):
 
 1. **Parse findings.** For each specialist: `NO FINDINGS` → skip. Otherwise parse JSON lines.
 2. **Fingerprint and deduplicate.** Group by `fingerprint` (or `{path}:{line}:{category}`). For findings sharing a fingerprint:
    - Keep the highest-confidence finding.
-   - Tag it `MULTI-SPECIALIST CONFIRMED ({a} + {b})`.
-   - Boost confidence by +1 (cap at 10).
+   - Tag it `MULTI-SPECIALIST CONFIRMED ({a} + {b})` only when two independent reviewers actually ran; sequential self-review is not independent confirmation.
+   - Boost confidence by +1 (cap at 10) only for independent confirmation.
 3. **Apply confidence gates:**
    - 7+: show normally
    - 5-6: show with caveat "Medium confidence — verify"
    - 3-4: appendix only
    - 1-2: suppress entirely
-4. **Compute PR Quality Score:** `quality_score = max(0, 10 - (critical_count * 2 + informational_count * 0.5))`. Cap at 10.
+4. **Compute PR Quality Score:** Count non-advisory defects only; optional advice is excluded. `quality_score = max(0, 10 - (critical_count * 2 + informational_count * 0.5))`. Cap at 10.
 5. **Output merged findings:**
 
    ```
@@ -855,7 +889,7 @@ Findings flow into Step 5 Fix-First alongside the critical-pass findings.
 
 ### Step 5a: Classify each finding
 
-For each finding (critical pass + specialists), classify as AUTO-FIX or ASK per the Fix-First Heuristic below.
+For each non-advisory finding (critical pass + specialists), classify as AUTO-FIX or ASK per the Fix-First Heuristic below. Advisory refactors require authorization covering that refactor; never auto-apply them just because they look mechanical.
 
 ```
 AUTO-FIX (agent fixes without asking):     ASK (needs human judgment):
@@ -884,33 +918,12 @@ Apply each fix directly. For each, output one line:
 [AUTO-FIXED] [file:line] Problem → what you did
 ```
 
-### Step 5c: Batch-ask about ASK items
+### Step 5c: Resolve ASK items
 
-If there are ASK items, present them in ONE AskUserQuestion:
-
-- Each item: number, severity label, problem, recommended fix.
-- For each: A) Fix as recommended, B) Skip.
-- Include an overall RECOMMENDATION.
-
-Example:
-
-```
-I auto-fixed 5 issues. 2 need your input:
-
-1. [CRITICAL] app/models/post.rb:42 — Race condition in status transition
-   Fix: Add `WHERE status = 'draft'` to the UPDATE
-   → A) Fix  B) Skip
-
-2. [INFORMATIONAL] app/services/generator.rb:88 — LLM output not type-checked before DB write
-   Fix: Add JSON schema validation
-   → A) Fix  B) Skip
-
-RECOMMENDATION: Fix both — #1 is a real race condition, #2 prevents silent data corruption.
-```
-
-If 3 or fewer ASK items, you may use individual AskUserQuestion calls instead of batching.
-
-**STOP. Wait for the user's response before applying fixes.**
+Present an overview if useful, then ask one unresolved decision at a time with its
+location, severity, recommended fix and alternatives. Reuse existing authorization
+and earlier decisions. Wait before dependent changes; do not bundle independent
+fixes into one all-or-nothing approval. If no ASK items remain, continue directly.
 
 ### Step 5d: Apply user-approved fixes
 
@@ -996,7 +1009,7 @@ When recommending new TODO items, use this canonical format.
 
 ## Step 8: Documentation staleness check
 
-Cross-reference the diff against documentation files. For each `.md` file in the repo root (`README.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, `CLAUDE.md`, etc.):
+Cross-reference the diff against documentation files. For each `.md` file in the repo root (`README.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, `AGENTS.md`, and other applicable instruction files.):
 
 1. Check if code changes in the diff affect features, components, or workflows described in that doc file.
 2. If the doc file was NOT updated in this branch but the code it describes WAS changed, flag as an INFORMATIONAL finding:

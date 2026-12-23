@@ -5,6 +5,8 @@ disable-model-invocation: true
 argument-hint: [optional commit message]
 ---
 
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
+
 # Commit and Push
 
 Stage relevant changes, create a conventional commit, and push to the remote branch.

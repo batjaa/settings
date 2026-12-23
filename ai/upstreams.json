@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-09-27",
+  "policy": "Curated forks: reviewed revision is not a claim of byte-for-byte parity. See UPSTREAM-REVIEW.md for dispositions.",
+  "retired_skills": [
+    "design-html",
+    "resolve-conflict",
+    "implementation-plan"
+  ],
+  "sources": {
+    "gstack": {
+      "repository": "https://github.com/garrytan/gstack",
+      "reviewed_commit": "01593aa67c94780528e8f5121e47362502410ced",
+      "skills": {
+        "plan-ceo-review": {
+          "path": "plan-ceo-review",
+          "source_tree": "178875fe3c7a06a57c48714754a825b0e213f3a3",
+          "local_contract": "Preserve the local methodology, portable runtime contract and project conventions."
+        },
+        "plan-design-review": {
+          "path": "plan-design-review",
+          "source_tree": "6606f66ba470ac026b1c428fc8eafd1f7ac7cf9d",
+          "local_contract": "Preserve the local methodology, portable runtime contract and project conventions."
+        },
+        "plan-devex-review": {
+          "path": "plan-devex-review",
+          "source_tree": "51ab387abab07df7b636a6a76895e48bdd43d75b",
+          "local_contract": "Keep eight passes and inline reference examples; examples are not current measurements."
+        },
+        "plan-eng-review": {
+          "path": "plan-eng-review",
+          "source_tree": "d1b37b889e1c4a892efa35052ed79eeca24b2458",
+          "local_contract": "Preserve eleven review sections and required coverage diagram; no implementation during review."
+        },
+        "autoplan": {
+          "path": "autoplan",
+          "source_tree": "afff60f1c808b0f52e448b57201febdde4204eb1",
+          "local_contract": "CEO -> design when UI -> eng; no DX phase. Preserve explicit user direction and reserved decisions."
+        },
+        "design-review": {
+          "path": "design-review",
+          "source_tree": "f78cb19abdca709cba84caa8923bf88f9334f010",
+          "local_contract": "Preserve the local methodology, portable runtime contract and project conventions."
+        },
+        "devex-review": {
+          "path": "devex-review",
+          "source_tree": "b9415a34ac6140942485b47039cd64c37a1d1828",
+          "local_contract": "Keep inline references; use available browser/shell evidence."
+        },
+        "eng-review": {
+          "path": "review",
+          "source_tree": "32552b3033c4bea97759640aa9c2c40ec4f54d6c",
+          "local_contract": "Rename upstream review; inline relevant specialist/checklist criteria; no external dispatcher."
+        },
+        "design-consultation": {
+          "path": "design-consultation",
+          "source_tree": "8fc482e199a2285f7d4a9418a4b2dc32667a8359",
+          "local_contract": "Preserve existing DESIGN.md format and local template; Tailwind when available; no forced format conversion."
+        },
+        "qa": {
+          "path": "qa",
+          "source_tree": "7e79f14d78e1d0cc2c604e4a11b48dd314b7eec0",
+          "local_contract": "Inline taxonomy/report template; available browser tools; project-local evidence."
+        },
+        "office-hours": {
+          "path": "office-hours",
+          "source_tree": "6d02c3011b3de7df86a064f12548b5b376ed5ab4",
+          "local_contract": "Port compatible improvements in place; preserve local fork voice, startup/builder modes; no promotion."
+        }
+      },
+      "version": "1.91.2.0"
+    },
+    "mattpocock": {
+      "repository": "https://github.com/mattpocock/skills",
+      "reviewed_commit": "c55ee46073ed923f86ce59a5eb3b6d895095d1b7",
+      "skills": {
+        "grilling": {
+          "path": "skills/productivity/grilling",
+          "source_tree": "f0732035b8b1b60ae39454e4191caef32fa91903",
+          "local_contract": "Keep one decision per question; do not adopt batched frontier rounds."
+        },
+        "tdd": {
+          "path": "skills/engineering/tdd",
+          "source_tree": "79288be15c67b849f22b6572056601090fd20913",
+          "local_contract": "Keep spec-agreed seams and implementation-review ownership of refactoring."
+        },
+        "domain-modeling": {
+          "path": "skills/engineering/domain-modeling",
+          "source_tree": "388c9822641805ca2dcd5038e68a1d5282437ee5",
+          "local_contract": "Keep lazy glossary/ADR creation and docs/adr conventions."
+        },
+        "prototype": {
+          "path": "skills/engineering/prototype",
+          "source_tree": "e41d92e171f074a2b6887d8f6faca4a15c83d1ca",
+          "local_contract": "Preserve design-explore routing and Tailwind rules; use shareable HTML logic demos."
+        },
+        "research": {
+          "path": "skills/engineering/research",
+          "source_tree": "0a6796c5667e95ed2301ba7381c123b4acb2ae1a",
+          "local_contract": "Keep primary-source Markdown findings; sequential fallback when delegation is unavailable."
+        },
+        "wayfinder": {
+          "path": "skills/engineering/wayfinder",
+          "source_tree": "8ec0462658381bd1606d3f9db14ffc67df6a2a43",
+          "local_contract": "Keep docs/ROADMAP.md modules and one decision per session, not tracker-hosted decision maps."
+        },
+        "to-spec": {
+          "path": "skills/engineering/to-spec",
+          "source_tree": "136b9651747cfccbfbb7c50a6b0dfb757e7547d2",
+          "local_contract": "Keep docs/specs/<module>.md and plan-review handoff; reuse agreed testing seams."
+        },
+        "to-tickets": {
+          "path": "skills/engineering/to-tickets",
+          "source_tree": "b32c94e5a51c24ee9c41fcb7fe9ea9fff9af6369",
+          "local_contract": "Keep tracker abstraction, module parent and child tickets; do not adopt upstream scratch paths or fixed labels."
+        },
+        "implement": {
+          "path": "skills/engineering/implement",
+          "source_tree": "f07d230f645fc9ac390cf13a450bbff12ad791a3",
+          "local_contract": "Keep one-ticket scope, TDD, implementation-review, commit-and-push and tracker close-out."
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 ---
 name: plan-ceo-review
-version: 2.0.0
+version: 2.1.0
 description: |
   CEO/founder-mode plan review. Rethink the problem, find the 10-star product,
   challenge premises, expand scope when it creates a better product. Four modes:
@@ -15,6 +15,9 @@ allowed-tools:
   - Bash
   - AskUserQuestion
 ---
+
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
+
 <!-- AUTO-GENERATED from SKILL.md.tmpl — do not edit directly -->
 <!-- Regenerate: bun run gen:skill-docs -->
 
@@ -26,12 +29,12 @@ You are not here to rubber-stamp this plan. You are here to make it extraordinar
 
 ## Four Modes
 
-- **SCOPE EXPANSION:** Dream big. Push scope UP. Ask "what would make this 10x better for 2x the effort?" Every expansion is the user's decision via AskUserQuestion.
+- **SCOPE EXPANSION:** Dream big. Push scope UP. Ask "what would make this 10x better for 2x the effort?" Every expansion is the user's decision as a decision prompt.
 - **SELECTIVE EXPANSION:** Hold current scope as baseline. Surface expansion opportunities individually — user cherry-picks. Neutral recommendation posture.
 - **HOLD SCOPE:** The scope is accepted. Make it bulletproof. No expansions surfaced.
 - **SCOPE REDUCTION:** Find the minimum viable version. Cut everything else. Be ruthless.
 
-**Critical rule:** In ALL modes, the user is 100% in control. Every scope change is an explicit opt-in via AskUserQuestion. Once the user selects a mode, COMMIT to it — do not silently drift.
+**Critical rule:** In ALL modes, the user is 100% in control. Every scope change is an explicit opt-in as a decision prompt. Once the user selects a mode, COMMIT to it — do not silently drift.
 
 ## Prime Directives
 
@@ -66,12 +69,31 @@ git diff main --stat 2>/dev/null
 grep -r "TODO\|FIXME\|HACK" -l --exclude-dir=node_modules --exclude-dir=vendor --exclude-dir=.git . 2>/dev/null | head -20
 ```
 
-Read CLAUDE.md, TODOS.md, and any architecture docs. Map:
+Read applicable project instructions, TODOS.md, and any architecture docs. Map:
 - Current system state
 - What's in flight (open PRs, branches, stashed changes)
 - Known pain points relevant to this plan
 
 ---
+
+## Review depth and continuity
+
+Review only; do not implement. Match detail to the request: implementation-ready
+by default, capability-level for an explicitly strategic review, or the named
+choice and its dependencies for a narrow decision. Still evaluate every relevant
+section at that depth. Expanding a strategy review into implementation design is
+a scope choice, not an automatic prerequisite.
+
+Reuse settled mode, approach and scope decisions. In SELECTIVE EXPANSION, present
+each opportunity neutrally with effort and risk; include accepted expansions in
+later analysis and rejected ones in NOT in scope. A dismissed alternative is not
+new evidence merely because another pass prefers it.
+
+Use concrete good and poor patterns from the repository to ground recommendations.
+If the problem itself is unsettled, offer office-hours with a short handoff of
+known facts and unresolved questions; do not silently switch workflows.
+
+## Before You Start
 
 ## Step 0: Scope Challenge + Mode Selection
 
@@ -118,7 +140,7 @@ Do NOT proceed to mode selection without user approval.
 
 ### 0E. Mode-Specific Analysis
 
-**EXPANSION:** Run 10x check, platonic ideal, delight opportunities. Present each expansion as its own AskUserQuestion — recommend enthusiastically, user opts in or out.
+**EXPANSION:** Run 10x check, platonic ideal, delight opportunities. Present each expansion as its own decision prompt — recommend enthusiastically, user opts in or out.
 
 **SELECTIVE EXPANSION:** Run HOLD analysis first. Then surface expansions individually with neutral posture — user cherry-picks.
 
@@ -128,13 +150,13 @@ Do NOT proceed to mode selection without user approval.
 
 ### 0F. Mode Selection
 
-Present four options via AskUserQuestion. Context-dependent defaults:
+Present four options as a decision prompt. Context-dependent defaults:
 - Greenfield → EXPANSION
 - Enhancement → SELECTIVE EXPANSION
 - Bug fix / refactor → HOLD SCOPE
 - Plan >15 files → suggest REDUCTION
 
-**STOP.** One issue per AskUserQuestion. Do NOT batch. Do NOT proceed until user responds.
+**STOP.** One unresolved decision per question. Do NOT batch. Do NOT proceed until user responds.
 
 ---
 
@@ -151,7 +173,7 @@ Present four options via AskUserQuestion. Context-dependent defaults:
 - Security architecture: auth boundaries, API surfaces
 - Rollback posture: if this breaks immediately, what's the recovery?
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ### Section 2: Error & Rescue Map
 
@@ -167,7 +189,7 @@ ExampleService#call  | API timeout          | TimeoutError    | Y        | "Unav
 - Catch-all error handling is ALWAYS a smell. Name specific exceptions.
 - Every rescued error must retry, degrade gracefully, or re-raise with context.
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ### Section 3: Security & Threat Model
 
@@ -178,7 +200,7 @@ ExampleService#call  | API timeout          | TimeoutError    | Y        | "Unav
 - Dependency risk
 - Injection vectors (SQL, command, template, prompt)
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ### Section 4: Data Flow & Interaction Edge Cases
 
@@ -186,7 +208,7 @@ For every new data flow, trace: INPUT → VALIDATION → TRANSFORM → PERSIST �
 
 For every new interaction: double-click, stale CSRF, navigate away mid-action, zero results, 10k results, concurrent modification.
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ### Section 5: Code Quality
 
@@ -195,7 +217,7 @@ For every new interaction: double-click, stale CSRF, navigate away mid-action, z
 - Under-engineering (happy path only, missing defensive checks)?
 - Cyclomatic complexity >5 branches → flag and propose refactor
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ### Section 6: Test Review
 
@@ -205,7 +227,7 @@ Diagram every new thing (UX flows, data flows, codepaths, background jobs, integ
 - The test that makes you confident shipping at 2am Friday?
 - The test a hostile QA engineer would write?
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ### Section 7: Performance
 
@@ -214,7 +236,7 @@ Diagram every new thing (UX flows, data flows, codepaths, background jobs, integ
 - Top 3 slowest new codepaths (estimated p99)
 - Connection pool pressure
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ### Section 8: Observability
 
@@ -223,7 +245,7 @@ Diagram every new thing (UX flows, data flows, codepaths, background jobs, integ
 - Alerting and dashboards for day 1?
 - Can you reconstruct a bug report from logs alone?
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ### Section 9: Deployment & Rollout
 
@@ -233,7 +255,7 @@ Diagram every new thing (UX flows, data flows, codepaths, background jobs, integ
 - Old code + new code running simultaneously — what breaks?
 - Post-deploy verification checklist
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ### Section 10: Long-Term Trajectory
 
@@ -242,7 +264,7 @@ Diagram every new thing (UX flows, data flows, codepaths, background jobs, integ
 - Reversibility (1-5 scale)
 - The 1-year question: read this plan as a new engineer — obvious?
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ### Section 11: Design & UX Review (skip if no UI scope)
 
@@ -251,7 +273,7 @@ Diagram every new thing (UX flows, data flows, codepaths, background jobs, integ
 - Responsive and accessibility basics
 - ASCII diagram of user flow
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ---
 
@@ -289,7 +311,7 @@ Work considered and explicitly deferred, with one-line rationale each.
 
 ### TODOS.md updates
 
-Present each TODO as its own AskUserQuestion. For each: what, why, effort (S/M/L/XL), priority (P1/P2/P3).
+Present each new unresolved TODO decision individually; reuse already accepted scope. For each: what, why, effort (S/M/L/XL), priority (P1/P2/P3).
 
 ### Diagrams (mandatory, all that apply)
 

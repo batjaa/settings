@@ -5,6 +5,8 @@ disable-model-invocation: true
 argument-hint: [number-of-variants] [description]
 ---
 
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
+
 # Design Exploration
 
 Generate multiple distinct design variants for a given UI requirement, present them for review, and iterate toward a final hybrid based on user feedback.

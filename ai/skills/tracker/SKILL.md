@@ -3,6 +3,8 @@ name: tracker
 description: Tracker abstraction for the PRD pipeline — resolves which issue tracker the current repo uses and defines the ticket operations (module parent, sub-issue tickets, blocking edges, frontier query, resolve, rollup). Consult before creating or querying tickets in /to-tickets, /implement, or /wayfinder; then follow the matching platform file.
 ---
 
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
+
 # Tracker
 
 One abstraction for everything the pipeline does with tickets. Skills state *what* to do in tracker operations; the platform file for this repo says *how*.

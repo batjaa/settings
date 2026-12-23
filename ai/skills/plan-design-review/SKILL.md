@@ -1,6 +1,6 @@
 ---
 name: plan-design-review
-version: 1.0.0
+version: 1.1.0
 description: |
   Designer's eye plan review. Rates each design dimension 0-10, explains what
   would make it a 10, then fixes the plan to get there. Seven passes: information
@@ -16,6 +16,8 @@ allowed-tools:
   - Bash
   - AskUserQuestion
 ---
+
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
 
 # Designer's Eye Plan Review
 
@@ -79,7 +81,7 @@ git diff main --stat 2>/dev/null
 
 Then read:
 - The plan file (current plan or branch diff)
-- CLAUDE.md — project conventions
+- Applicable project instructions — project conventions
 - DESIGN.md — if it exists, ALL design decisions calibrate against it
 - TODOS.md — any design-related TODOs this plan touches
 
@@ -118,7 +120,7 @@ What existing UI patterns, components, or design decisions in the codebase shoul
 
 ### 0D. Focus Areas
 
-AskUserQuestion: "I've rated this plan {N}/10 on design completeness. The biggest gaps are {X, Y, Z}. I'll review all 7 dimensions. Want me to focus on specific areas instead of all 7?"
+Ask the user: "I've rated this plan {N}/10 on design completeness. The biggest gaps are {X, Y, Z}. I'll review all 7 dimensions. Want me to focus on specific areas instead of all 7?"
 
 **STOP.** Do NOT proceed until user responds.
 
@@ -133,7 +135,7 @@ Pattern:
 2. Gap: "It's a 4 because the plan doesn't define content hierarchy. A 10 would have clear primary/secondary/tertiary for every screen."
 3. Fix: Edit the plan to add what's missing
 4. Re-rate: "Now 8/10 — still missing mobile nav hierarchy"
-5. AskUserQuestion if there's a genuine design choice to resolve
+5. Ask the user if there's a genuine design choice to resolve
 6. Fix again → repeat until 10 or user says "good enough, move on"
 
 ---
@@ -142,7 +144,7 @@ Pattern:
 
 **Anti-skip rule:** Never condense, abbreviate, or skip any review pass (1-7) regardless of plan type (strategy, spec, code, infra). Every pass exists for a reason. "This is a strategy doc so design passes don't apply" is always wrong — design gaps are where implementation breaks down. If a pass genuinely has zero findings, say "No issues found" and move on — but you must evaluate it.
 
-**Anti-shortcut clause:** The plan file is the OUTPUT of the interactive review, not a substitute for it. Writing every finding into one plan write and finishing without firing AskUserQuestion is a failure mode — the model explored, found issues, and dumped them into a deliverable rather than walking the user through them. If you have ANY non-trivial finding in any review section, the path from finding to completion goes THROUGH AskUserQuestion. Zero findings in every section is the only path that bypasses AskUserQuestion.
+**Anti-shortcut clause:** The plan file is the OUTPUT of the interactive review, not a substitute for it. Writing every finding into one plan write and finishing without asking for a decision is a failure mode — the model explored, found issues, and dumped them into a deliverable rather than walking the user through them. For each new independent decision, ask and wait before applying its remedy. Reuse prior decisions and delegated authority under the runtime contract; findings already covered by them do not require another question.
 
 ### Pass 1: Information Architecture
 
@@ -150,7 +152,7 @@ Rate 0-10: Does the plan define what the user sees first, second, third?
 
 FIX TO 10: Add information hierarchy to the plan. Include ASCII diagram of screen/page structure and navigation flow. Apply "constraint worship" — if you can only show 3 things, which 3?
 
-**STOP.** AskUserQuestion once per issue. Do NOT batch. Recommend + WHY. If no issues, say so and move on. Do NOT proceed until user responds.
+**Decision gate:** Ask about each unresolved decision using the runtime contract. Do NOT batch. Recommend + WHY. If no issues, say so and move on. Do NOT proceed until user responds.
 
 ### Pass 2: Interaction State Coverage
 
@@ -166,7 +168,7 @@ FEATURE              | LOADING | EMPTY | ERROR | SUCCESS | PARTIAL
 
 For each state: describe what the user SEES, not backend behavior. Empty states are features — specify warmth, primary action, context.
 
-**STOP.** AskUserQuestion once per issue. Do NOT batch. Recommend + WHY.
+**Decision gate:** Ask about each unresolved decision using the runtime contract. Do NOT batch. Recommend + WHY.
 
 ### Pass 3: User Journey & Emotional Arc
 
@@ -183,7 +185,7 @@ STEP | USER DOES        | USER FEELS      | PLAN SPECIFIES?
 
 Apply time-horizon design: 5-sec visceral, 5-min behavioral, 5-year reflective.
 
-**STOP.** AskUserQuestion once per issue. Do NOT batch. Recommend + WHY.
+**Decision gate:** Ask about each unresolved decision using the runtime contract. Do NOT batch. Recommend + WHY.
 
 ### Pass 4: AI Slop Risk
 
@@ -269,7 +271,7 @@ Replace vague descriptions with specific ones:
 - "Clean, modern UI" → meaningless. Replace with actual design decisions.
 - "Dashboard with widgets" → what makes this NOT every other dashboard?
 
-**STOP.** AskUserQuestion once per issue. Do NOT batch. Recommend + WHY.
+**Decision gate:** Ask about each unresolved decision using the runtime contract. Do NOT batch. Recommend + WHY.
 
 ### Pass 5: Design System Alignment
 
@@ -277,7 +279,7 @@ Rate 0-10: Does the plan align with DESIGN.md?
 
 FIX TO 10: If DESIGN.md exists, annotate with specific tokens/components. If no DESIGN.md, flag the gap. Flag any new component — does it fit the existing vocabulary?
 
-**STOP.** AskUserQuestion once per issue. Do NOT batch. Recommend + WHY.
+**Decision gate:** Ask about each unresolved decision using the runtime contract. Do NOT batch. Recommend + WHY.
 
 ### Pass 6: Responsive & Accessibility
 
@@ -285,7 +287,7 @@ Rate 0-10: Does the plan specify mobile/tablet, keyboard nav, screen readers?
 
 FIX TO 10: Add responsive specs per viewport — not "stacked on mobile" but intentional layout changes. Add a11y: keyboard nav patterns, ARIA landmarks, touch target sizes (44px min), color contrast requirements.
 
-**STOP.** AskUserQuestion once per issue. Do NOT batch. Recommend + WHY.
+**Decision gate:** Ask about each unresolved decision using the runtime contract. Do NOT batch. Recommend + WHY.
 
 ### Pass 7: Unresolved Design Decisions
 
@@ -299,20 +301,42 @@ Mobile nav pattern?              | Desktop nav hides behind hamburger
 ...
 ```
 
-Each decision = one AskUserQuestion with recommendation + WHY + alternatives. Edit the plan with each decision as it's made.
+Each decision = one decision prompt with recommendation + WHY + alternatives. Edit the plan with each decision as it's made.
 
 ---
 
 ## CRITICAL RULE — How to ask questions
 
-- **One issue = one AskUserQuestion call.** Never combine multiple issues into one question.
+- **One unresolved decision = one question.** Never combine multiple issues into one question.
 - Describe the design gap concretely — what's missing, what the user will experience if it's not specified.
 - Present 2-3 options. For each: effort to specify now, risk if deferred.
 - **Map to Design Principles above.** One sentence connecting your recommendation to a specific principle.
 - Label with issue NUMBER + option LETTER (e.g., "3A", "3B").
-- **Zero findings:** if a section has zero findings, state "No issues, moving on" and proceed. Otherwise, use AskUserQuestion for each gap — a gap with an "obvious fix" is still a gap and still needs user approval before any change lands in the plan.
+- **Zero findings:** if a section has zero findings, state "No issues, moving on" and proceed. Otherwise, ask the user for each gap — apply already authorized follow-through; ask before resolving a new independent choice.
 
 ---
+
+## Reconcile decisions and scores
+
+Carry an accepted requirement through every affected plan reference, token and
+storyboard without asking again. New evidence or an independent design outcome
+needs a new decision. Do not invent controls based only on a page name; inspect
+the source, plan or mockup and keep unknown elements conditional.
+
+Rate Passes 1–6 before and after accepted fixes. Pass 7 records decisions and is
+unscored. The overall design score is the lowest rated pass, not an average that
+hides a weak area. Declined fixes remain visible with their residual score; no
+score inflation for proposals that were never accepted.
+
+Classify each surface by the user's goal: **Persuade** (marketing), **Operate**
+(app tasks), **Read** (content/docs), or **Experience** (immersive work). Evaluate
+hierarchy, density and decoration against that goal. A product can have different
+modes on different pages; do not apply landing-page conventions to an app screen.
+An explicit design-system choice is a constraint, not an aesthetic defect.
+
+When DESIGN.md defines structured tokens, cite their actual paths. Preserve its
+existing format. If it is absent, evaluate the plan's explicit tokens/components
+and record missing specifications rather than assuming alignment.
 
 ## Required Outputs
 
@@ -326,7 +350,7 @@ Existing DESIGN.md, UI patterns, and components that the plan should reuse.
 
 ### TODOS.md updates
 
-After all review passes are complete, present each potential TODO as its own individual AskUserQuestion. Never batch TODOs — one per question. Never silently skip this step.
+After all review passes are complete, present each new unresolved TODO decision individually; reuse already accepted scope. Never batch TODOs — one per question. Never silently skip this step.
 
 For design debt: missing a11y, unresolved responsive behavior, deferred empty states. Each TODO gets:
 
@@ -388,7 +412,7 @@ If any below 8: note what's unresolved and why (user chose to defer).
 
 ### Unresolved Decisions
 
-If any AskUserQuestion goes unanswered, note it here. Never silently default to an option.
+If any decision prompt goes unanswered, note it here. Never silently default to an option.
 
 ---
 

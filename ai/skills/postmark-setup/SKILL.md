@@ -4,6 +4,8 @@ description: This skill should be used when the user asks to "set up Postmark", 
 disable-model-invocation: true
 ---
 
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
+
 # Postmark Setup for Laravel
 
 Configure Postmark as the mail transport in a Laravel project using Symfony's Postmark bridge.

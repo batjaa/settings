@@ -5,6 +5,8 @@ disable-model-invocation: true
 argument-hint: [optional base branch]
 ---
 
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
+
 # Create Pull Request
 
 Push the current branch and open a GitHub pull request with a well-crafted title and description. Then monitor CI and fix failures.

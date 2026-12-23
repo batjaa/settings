@@ -179,6 +179,11 @@ The sync command can add more providers later through provider-specific targets
 and overlays under `ai/providers/`. It only replaces skills managed in
 `ai/skills`; other installed provider skills are left alone.
 
+Skills share a portable interaction contract and validation for tool assumptions
+and local references. Sync bundles that contract into each installed skill.
+Python 3 is required for validation. See [AI configuration](ai/README.md) for
+tests, upstream refresh procedures, and preserved local customizations.
+
 **To update later:**
 ```bash
 cd ~/git/settings

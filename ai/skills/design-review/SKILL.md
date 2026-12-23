@@ -1,6 +1,6 @@
 ---
 name: design-review
-version: 1.0.0
+version: 1.1.0
 description: |
   Designer's-eye QA on a live UI or set of mockups: find visual inconsistency,
   spacing issues, hierarchy problems, AI-slop patterns, and slow interactions,
@@ -17,6 +17,8 @@ allowed-tools:
   - AskUserQuestion
   - WebSearch
 ---
+
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
 
 # Design Review: Audit -> Fix -> Verify
 
@@ -46,7 +48,7 @@ If no URL is given and you're on main/master: ask the user for a URL.
 git status --porcelain
 ```
 
-If non-empty, **STOP** and AskUserQuestion: design-review needs a clean tree so each fix lands as its own atomic commit.
+If non-empty, **STOP** and ask the user: design-review needs a clean tree so each fix lands as its own atomic commit.
 
 - A) Commit my changes — commit current changes with a descriptive message, then start
 - B) Stash my changes — stash, run review, pop the stash after
@@ -171,7 +173,7 @@ For each page in scope, capture: a desktop annotated screenshot, responsive (mob
 
 ### Auth Detection
 
-After first navigation, check the URL. If it contains `/login`, `/signin`, `/auth`, or `/sso`, AskUserQuestion: the site requires authentication — does the user want to provide cookies, sign in interactively, or skip the auth-gated pages?
+After first navigation, check the URL. If it contains `/login`, `/signin`, `/auth`, or `/sso`, ask the user: the site requires authentication — does the user want to provide cookies, sign in interactively, or skip the auth-gated pages?
 
 ### Trunk Test (every page)
 
@@ -304,7 +306,7 @@ Each finding gets an impact rating (high / medium / polish) and category.
 - Fonts: `font-display: swap`, preconnect to CDN
 - No visible FOUT — critical fonts preloaded
 
-**STOP. AskUserQuestion per finding** as you go — don't batch.
+**Decision gate: Ask about each unresolved finding** as you go — don't batch.
 
 ---
 
@@ -552,7 +554,7 @@ DESIGN-FIX RISK:
   Touching unrelated files:           +20%
 ```
 
-**If risk > 20%:** STOP. Show the user what you've done. AskUserQuestion whether to continue.
+**If risk > 20%:** STOP. Show the user what you've done. Ask the user whether to continue.
 
 **Hard cap: 30 fixes.** After 30, stop regardless of remaining findings.
 
@@ -643,11 +645,20 @@ TRUNK TEST:      PASS / PARTIAL / FAIL
 7. **Responsive is design, not just "not broken."** A stacked desktop layout on mobile is not responsive design — it's lazy. Evaluate whether the mobile layout makes *design* sense.
 8. **Document incrementally.** Write each finding to the report as you find it. Don't batch.
 9. **Depth over breadth.** 5-10 well-documented findings with screenshots and specific suggestions > 20 vague observations.
-10. **Show screenshots to the user.** After every screenshot capture, use the Read tool on the file so the user can see it inline. For responsive (3 files), Read all three.
+10. **Show screenshots to the user.** After every screenshot capture, open the file with available image-viewing tools so the user can see it inline. For responsive (3 files), Read all three.
+
+## Evidence after a fix
+
+Reload the affected page and reproduce the original flow. Compare the resulting
+screenshot, accessible/DOM state and console errors against the captured baseline.
+A new console error is a regression even when the screenshot looks correct.
+Keep each run's evidence separate so stale screenshots cannot masquerade as a
+retest. If an optional detector did not run, say so; do not report zero findings
+as though it passed. Preserve any existing DESIGN.md format when recording tokens.
 
 ## Additional Rules (design-review specific)
 
-11. **Clean working tree required.** If dirty, use AskUserQuestion to offer commit/stash/abort before proceeding.
+11. **Clean working tree required.** If dirty, ask the user to offer commit/stash/abort before proceeding.
 12. **One commit per fix.** Never bundle multiple design fixes into one commit.
 13. **Only modify tests when generating regression tests in Phase 8e.5.** Never modify CI configuration. Never modify existing tests — only create new test files.
 14. **Revert on regression.** If a fix makes things worse, `git revert HEAD` immediately.

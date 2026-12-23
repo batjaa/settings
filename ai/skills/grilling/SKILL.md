@@ -1,12 +1,25 @@
 ---
 name: grilling
-description: Grill the user relentlessly about a plan or design. Use when the user wants to stress-test a plan before building, or uses any 'grill' trigger phrases.
+description: Grill the user about a plan, decision, or idea. Use when the user wants to stress-test their thinking or uses a grill trigger phrase.
 ---
 
-Interview me relentlessly about every aspect of this plan until we reach a shared understanding. Walk down each branch of the design tree, resolving dependencies between decisions one-by-one. For each question, provide your recommended answer.
 
-Ask the questions one at a time, waiting for feedback on each question before continuing. Asking multiple questions at once is bewildering.
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
 
-If a *fact* can be found by exploring the codebase, look it up rather than asking me. The *decisions*, though, are mine — put each one to me and wait for my answer.
+Map the discussion as a **design tree**: each decision branches into decisions
+that depend on it. The **frontier** contains only decisions whose prerequisites
+are settled. Choose the question that unblocks the most useful next discussion,
+give your recommended answer, and wait for the user's reply.
 
-Do not enact the plan until I confirm we have reached a shared understanding.
+**Ask one question at a time.** After each answer, recompute the frontier. Do not
+ask downstream questions while their prerequisites are unknown. Keep settled
+choices and unresolved branches visible so nothing silently disappears.
+
+Finding facts is your job: inspect the codebase, available tools, or primary
+sources instead of asking the user for facts you can look up. Delegate independent
+research only when available and authorized; otherwise investigate directly.
+A pending investigation blocks only its dependent questions.
+
+The decisions belong to the user unless explicitly delegated. The session is
+done when every relevant branch has been resolved or explicitly deferred and the
+frontier is empty. Do not enact the plan until the user confirms shared understanding.

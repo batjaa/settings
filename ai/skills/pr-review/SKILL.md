@@ -9,6 +9,8 @@ description: >
   Go, TypeScript, and distributed systems patterns (SQS, gRPC, AWS).
 ---
 
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
+
 # PR Review Skill (PERFECT Framework)
 
 Perform structured, prioritized code reviews using the **PERFECT** principles.

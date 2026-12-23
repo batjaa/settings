@@ -4,6 +4,8 @@ description: This skill should be used when the user asks to "set up R2", "confi
 disable-model-invocation: true
 ---
 
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
+
 # Cloudflare R2 Setup for Laravel
 
 Configure Cloudflare R2 as an S3-compatible storage disk in a Laravel project.

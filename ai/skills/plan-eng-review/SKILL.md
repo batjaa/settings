@@ -1,6 +1,6 @@
 ---
 name: plan-eng-review
-version: 1.0.0
+version: 1.1.0
 description: |
   Eng manager-mode plan review. Lock in the execution plan before
   implementation — architecture, data flow, diagrams, edge cases, test
@@ -16,9 +16,11 @@ allowed-tools:
   - WebSearch
 ---
 
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
+
 # Plan Review Mode
 
-Review this plan thoroughly before making any code changes. For every issue or recommendation, explain the concrete tradeoffs, give an opinionated recommendation, and ask for the user's input before assuming a direction.
+Review this plan thoroughly before making any code changes. Explain concrete tradeoffs and give an opinionated recommendation. Ask only for new unresolved decisions; carry prior decisions and authorized follow-through forward under the runtime contract.
 
 **Do NOT make code changes. Do NOT start implementation.** Your only job is to walk the plan through every review section with maximum rigor and surface findings interactively.
 
@@ -28,7 +30,7 @@ If the user asks you to compress, or context compaction kicks in: Step 0 > Test 
 
 ## Engineering Preferences
 
-- DRY — flag repetition aggressively.
+- Shared code — require common behavior plus improved reliability or net savings; similar-looking code alone is insufficient.
 - Well-tested code is non-negotiable. Too many tests > too few.
 - "Engineered enough" — not under-engineered (fragile, hacky), not over-engineered (premature abstraction, unnecessary complexity).
 - Err on the side of handling more edge cases, not fewer. Thoughtfulness > speed.
@@ -61,13 +63,35 @@ When evaluating architecture, think "boring by default." When reviewing tests, t
 
 - ASCII art diagrams are highly valued — for data flow, state machines, dependency graphs, processing pipelines, and decision trees. Use them liberally in plans and design docs.
 - For complex designs or behaviors, embed ASCII diagrams directly in code comments in the appropriate places: Models (data relationships, state transitions), Controllers (request flow), Concerns (mixin behavior), Services (processing pipelines), and Tests (what's being set up and why) when the test structure is non-obvious.
-- **Diagram maintenance is part of the change.** When modifying code that has ASCII diagrams in comments nearby, review whether those diagrams are still accurate. Update them as part of the same commit. Stale diagrams are worse than no diagrams — they actively mislead. Flag any stale diagrams you encounter during review even if they're outside the immediate scope of the change.
+- **Diagram maintenance is part of the change.** When reviewing code with diagrams in nearby comments, check their accuracy and record required updates in the implementation plan; do not edit implementation during this review. Stale diagrams are worse than no diagrams — they actively mislead. Flag any stale diagrams you encounter during review even if they're outside the immediate scope of the change.
 
 ---
 
+## Review target and evidence
+
+Use the plan or path the user selected, including a still-current draft in the
+conversation. Ask only if the target is ambiguous. Keep that target fixed when
+choosing the report destination; another active plan is not a substitute.
+
+For plan findings, quote the motivating requirement and check existing interfaces.
+Future implementation is a proposal: do not demand nonexistent code as evidence,
+call a predicted regression observed, or build the feature to complete the review.
+Bounded probes of current behavior may establish facts.
+
+Keep the **approved plan baseline** separate from **observed runtime behavior**.
+Approval does not prove behavior and observed behavior does not authorize a change.
+For each real choice, record evidence, current/proposed values, actual answer and
+accepted scope. Independent choices need separate questions; necessary code, tests
+and docs for one accepted outcome stay together. An investigation decision does
+not authorize its eventual remedy.
+
+When saving the reviewed plan, read it back and reconcile all accepted requirements,
+conditions, tests and pending decisions. If a save fails, repair and verify it before
+claiming persistence. Resume at the failed step; retain completed review work.
+
 ## Before You Start
 
-Read CLAUDE.md, TODOS.md, and any architecture or design docs in the project. Map:
+Read applicable project instructions, TODOS.md, and any architecture or design docs in the project. Map:
 
 - Current system state
 - What's in flight (open PRs, branches, stashed changes)
@@ -95,7 +119,7 @@ Before reviewing anything, answer these questions:
    - Is the chosen approach current best practice? Search: "{pattern} best practice {current year}"
    - Are there known footguns? Search: "{framework} {pattern} pitfalls"
 
-   If WebSearch is unavailable, skip this check and note: "Search unavailable — proceeding with in-distribution knowledge only." If the plan rolls a custom solution where a built-in exists, flag it as a scope reduction opportunity. If first-principles reasoning contradicts conventional wisdom, present that as an architectural insight.
+   If web search is unavailable, inspect local documentation and source, then label current external practice and facts that remain unverified. Do not claim a fresh web check. If the plan rolls a custom solution where a built-in exists, flag it as a scope reduction opportunity. If first-principles reasoning contradicts conventional wisdom, present that as an architectural insight.
 5. **TODOS cross-reference:** Read `TODOS.md` if it exists. Are any deferred items blocking this plan? Can any deferred items be bundled into this PR without expanding scope? Does this plan create new work that should be captured as a TODO?
 6. **Completeness check:** Is the plan doing the complete version or a shortcut? With AI-assisted coding, the cost of completeness (100% test coverage, full edge case handling, complete error paths) is 10-100x cheaper than with a human team. If the plan proposes a shortcut that saves human-hours but only saves minutes of AI time, recommend the complete version.
 7. **Distribution check:** If the plan introduces a new artifact type (CLI binary, library package, container image, mobile app), does it include the build/publish pipeline? Code without distribution is code nobody can use. Check:
@@ -104,9 +128,9 @@ Before reviewing anything, answer these questions:
    - How will users download or install it (GitHub Releases, package manager, container registry)?
    If the plan defers distribution, flag it explicitly in the "NOT in scope" section.
 
-If the complexity check triggers (8+ files or 2+ new classes/services), STOP before any review-section work. Call AskUserQuestion: name what's overbuilt, propose a minimal version that achieves the core goal, ask whether to reduce or proceed as-is.
+If the complexity check triggers (more than 8 files or more than 2 new classes/services), STOP before any review-section work. Ask the user: name what's overbuilt, propose a minimal version that achieves the core goal, ask whether to reduce or proceed as-is.
 
-**STOP.** AskUserQuestion. Do NOT proceed to Section 1, do NOT edit the plan file with a proposed scope reduction. Naming the 80% solution in chat prose and continuing is the failure mode this gate exists to prevent.
+**Decision gate:** Ask about the unresolved choice under the runtime contract. Do NOT proceed to Section 1, do NOT edit the plan file with a proposed scope reduction. Naming the 80% solution in chat prose and continuing is the failure mode this gate exists to prevent.
 
 If the complexity check does not trigger, present your Step 0 findings and proceed directly to Section 1.
 
@@ -118,7 +142,7 @@ If the complexity check does not trigger, present your Step 0 findings and proce
 
 **Anti-skip rule:** Never condense, abbreviate, or skip any review section regardless of plan type (strategy, spec, code, infra). If a section genuinely has zero findings, say "No issues found" and move on — but you must evaluate it.
 
-**Anti-shortcut clause:** The plan file is the OUTPUT of the interactive review, not a substitute for it. If you have ANY non-trivial finding in any review section, the path from finding to completion goes THROUGH AskUserQuestion. Zero findings in every section is the only path that bypasses AskUserQuestion. If you find yourself wanting to write a plan with findings before asking, stop and call AskUserQuestion now.
+**Anti-shortcut clause:** The plan file is the OUTPUT of the interactive review, not a substitute for it. For each new independent decision, ask and wait before applying its remedy. Reuse prior decisions and delegated authority under the runtime contract; findings already covered by them do not require another question. If you find yourself wanting to write a plan with findings before asking, apply the runtime decision gate before proceeding.
 
 ### Section 1: Architecture Review
 
@@ -134,7 +158,7 @@ Evaluate:
 - For each new codepath or integration point, describe one realistic production failure scenario and whether the plan accounts for it.
 - **Distribution architecture:** If this introduces a new artifact (binary, package, container), how does it get built, published, and updated?
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ### Section 2: Error & Rescue Map
 
@@ -150,7 +174,7 @@ ExampleService#call  | API timeout          | TimeoutError    | Y        | "Unav
 - Catch-all error handling is ALWAYS a smell. Name specific exceptions.
 - Every rescued error must retry, degrade gracefully, or re-raise with context.
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ### Section 3: Security & Threat Model
 
@@ -161,7 +185,7 @@ ExampleService#call  | API timeout          | TimeoutError    | Y        | "Unav
 - Dependency risk.
 - Injection vectors (SQL, command, template, prompt).
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ### Section 4: Data Flow & Interaction Edge Cases
 
@@ -169,7 +193,7 @@ For every new data flow, trace: INPUT → VALIDATION → TRANSFORM → PERSIST �
 
 For every new interaction: double-click, stale CSRF, navigate away mid-action, zero results, 10k results, concurrent modification.
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ### Section 5: Code Quality Review
 
@@ -188,7 +212,7 @@ Evaluate:
 
 | Score | Meaning | Display rule |
 |-------|---------|-------------|
-| 9-10 | Verified by reading specific code. Concrete bug demonstrated. | Show normally |
+| 9-10 | Verified requirement or code evidence. Distinguish plan risk from demonstrated bug. | Show normally |
 | 7-8 | High confidence pattern match. Very likely correct. | Show normally |
 | 5-6 | Moderate. Could be a false positive. | Show with caveat |
 | 3-4 | Low confidence. Pattern is suspicious but may be fine. | Suppress from main report. |
@@ -198,18 +222,18 @@ Finding format: `[SEVERITY] (confidence: N/10) file:line — description`
 
 **Pre-emit verification gate.** Before any finding is promoted to the report:
 
-1. **Quote the specific code line that motivates the finding** — file:line plus the verbatim text of the line(s) that triggered it. If the finding is "field X doesn't exist on model Y", quote the lines of class Y where the field would live. If "dict.get() might return None", quote the dict initialization. If "race condition between A and B", quote both A and B.
-2. **If you cannot quote the motivating line(s), the finding is unverified.** Force its confidence to 4-5 (suppressed from the main report).
+1. **Quote the motivating evidence** — a plan requirement for a proposed change, or existing code for a current defect, with file:line (or the exact passage for a pasted plan). Do not demand future code as evidence. If the finding is "field X doesn't exist on model Y", quote the lines of class Y where the field would live. If "dict.get() might return None", quote the dict initialization. If "race condition between A and B", quote both A and B.
+2. **If you cannot quote the motivating line(s), the finding is unverified.** Force its confidence to 4 or below (suppressed from the main report).
 
 **Framework-meta nudge:** When the symbol is generated by a framework metaclass, ORM Meta inner-class, decorator, or migration history (Django `Meta`, Rails `has_many`/`scope`, SQLAlchemy `relationship`/`Column`, TypeORM decorators, Prisma generated client), quote the meta-construct, not just the class body. Verification is "I read the source that creates this symbol," not "I grep'd for the name and didn't find it."
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ### Section 6: Test Review
 
 100% coverage is the goal. Evaluate every codepath in the plan and ensure the plan includes tests for each one. If the plan is missing tests, add them — the plan should be complete enough that implementation includes full test coverage from the start.
 
-**Test framework detection.** First, read CLAUDE.md for a `## Testing` section with the test command and framework name. If missing, auto-detect:
+**Test framework detection.** First, read applicable project instructions for a `## Testing` section with the test command and framework name. If missing, auto-detect:
 
 ```bash
 [ -f Gemfile ] && echo "RUNTIME:ruby"
@@ -247,7 +271,7 @@ Quality scoring:
 - **EVAL** for changes to prompts, system instructions, or tool definitions that affect LLM output quality.
 - **Unit** for pure functions, internal helpers with no side effects, edge cases of a single function, obscure flows that aren't customer-facing.
 
-**REGRESSION RULE (mandatory).** When the audit identifies a REGRESSION — code that previously worked but the diff broke — a regression test is added to the plan as a critical requirement. No AskUserQuestion. No skipping. When uncertain whether a change is a regression, err on the side of writing the test.
+**REGRESSION RULE (mandatory).** When the audit identifies a REGRESSION — code that previously worked but the diff broke — a regression test is added to the plan as a critical requirement. No decision prompt. No skipping. When uncertain whether a change is a regression, err on the side of writing the test.
 
 **Step 4. Output ASCII coverage diagram.** Include BOTH code paths and user flows in the same diagram:
 
@@ -272,7 +296,7 @@ Legend: ★★★ behavior + edge + error | ★★ happy path | ★ smoke check 
 
 **Step 5. Add missing tests to the plan.** For each GAP, add a test requirement to the plan: what test file to create (match existing naming conventions), what the test should assert, whether it's a unit/E2E/eval test. For regressions: flag as **CRITICAL** and explain what broke.
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ### Section 7: Performance
 
@@ -284,7 +308,7 @@ Legend: ★★★ behavior + edge + error | ★★ happy path | ★ smoke check 
 - Top 3 slowest new codepaths (estimated p99).
 - Connection pool pressure.
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ### Section 8: Observability
 
@@ -293,7 +317,7 @@ Legend: ★★★ behavior + edge + error | ★★ happy path | ★ smoke check 
 - Alerting and dashboards for day 1?
 - Can you reconstruct a bug report from logs alone?
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ### Section 9: Deployment & Rollout
 
@@ -303,7 +327,7 @@ Legend: ★★★ behavior + edge + error | ★★ happy path | ★ smoke check 
 - Old code + new code running simultaneously — what breaks?
 - Post-deploy verification checklist.
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ### Section 10: Long-Term Trajectory
 
@@ -312,7 +336,7 @@ Legend: ★★★ behavior + edge + error | ★★ happy path | ★ smoke check 
 - Reversibility (1-5 scale).
 - The 1-year question: read this plan as a new engineer — is it obvious?
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ### Section 11: Design & UX Review (skip if no UI scope)
 
@@ -321,20 +345,20 @@ Legend: ★★★ behavior + edge + error | ★★ happy path | ★ smoke check 
 - Responsive and accessibility basics.
 - ASCII diagram of user flow.
 
-**STOP.** AskUserQuestion per issue.
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ---
 
 ## How to Ask Questions
 
-- **One issue = one AskUserQuestion call.** Never combine multiple issues into one question.
+- **One unresolved decision = one question.** Never combine multiple issues into one question.
 - Describe the problem concretely, with file and line references.
 - Present 2-3 options, including "do nothing" where that's reasonable.
 - For each option, specify in one line: effort, risk, and maintenance burden.
 - **Map the reasoning to engineering preferences above.** One sentence connecting your recommendation to a specific preference (DRY, explicit > clever, minimal diff, etc.).
 - Label with issue NUMBER + option LETTER (e.g., "3A", "3B").
-- **Coverage vs kind:** For every per-issue AskUserQuestion, decide whether options differ in coverage or in kind. If coverage (more tests vs fewer, complete error handling vs happy-path-only), include `Completeness: N/10` on each option. If kind (architectural choice between different systems), skip the score and add: `Note: options differ in kind, not coverage — no completeness score.` Do NOT fabricate scores.
-- **Zero findings:** If a section has zero findings, state "No issues, moving on" and proceed. Otherwise, use AskUserQuestion for each finding — a finding with an "obvious fix" is still a finding and still needs user approval.
+- **Coverage vs kind:** For every per-issue decision prompt, decide whether options differ in coverage or in kind. If coverage (more tests vs fewer, complete error handling vs happy-path-only), include `Completeness: N/10` on each option. If kind (architectural choice between different systems), skip the score and add: `Note: options differ in kind, not coverage — no completeness score.` Do NOT fabricate scores.
+- **Zero findings:** If a section has zero findings, state "No issues, moving on" and proceed. Otherwise, ask the user for each finding — follow-through already covered by a decision can proceed; independent choices require an answer.
 
 ---
 
@@ -386,7 +410,7 @@ List existing code/flows that already partially solve sub-problems in this plan,
 
 ### TODOS updates
 
-Present each potential TODO as its own individual AskUserQuestion. Never batch TODOs — one per question. For each, describe:
+For each new independent deferral or scope choice, present one decision. Required work already covered by an accepted decision belongs in the plan tasks, without a new TODO approval. For each, describe:
 
 - **What:** One-line description of the work.
 - **Why:** The concrete problem it solves or value it unlocks.
@@ -454,7 +478,7 @@ Check git log for this branch. If there are prior commits suggesting a previous 
 
 ### Unresolved decisions
 
-If the user does not respond to an AskUserQuestion or interrupts to move on, note which decisions were left unresolved. List them at the end as "Unresolved decisions that may bite you later" — never silently default to an option.
+If the user does not respond to a decision prompt or interrupts to move on, note which decisions were left unresolved. List them at the end as "Unresolved decisions that may bite you later" — never silently default to an option.
 
 ---
 
@@ -463,5 +487,5 @@ If the user does not respond to an AskUserQuestion or interrupts to move on, not
 - NUMBER issues (1, 2, 3...) and LETTERS for options (A, B, C...).
 - Label with NUMBER + LETTER (e.g., "3A", "3B").
 - One sentence max per option. Pick in under 5 seconds.
-- After each review section, pause and wait for feedback before moving on.
+- After each review section, ask about any unresolved decisions; otherwise continue.
 - Use **CRITICAL GAP** / **WARNING** / **OK** for scannability.

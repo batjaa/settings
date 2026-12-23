@@ -1,6 +1,6 @@
 ---
 name: plan-devex-review
-version: 1.0.0
+version: 1.1.0
 description: |
   Interactive developer experience plan review. Explores developer personas,
   benchmarks against competitors, designs magical moments, and traces friction
@@ -18,6 +18,8 @@ allowed-tools:
   - AskUserQuestion
   - WebSearch
 ---
+
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
 
 # Developer Experience Plan Review
 
@@ -212,7 +214,7 @@ Five fields, zero ambiguity.
 
 Use when reviewing plans for Claude Code skills, MCP servers, or AI agent tools.
 
-- [ ] **AskUserQuestion design**: One issue per call. Re-ground context (project, branch, task). Browser handoff for visual feedback.
+- [ ] **Decision prompt design**: One issue per call. Re-ground context (project, branch, task). Browser handoff for visual feedback.
 - [ ] **State storage**: Global vs per-project vs per-session. Append-only JSONL for audit trails.
 - [ ] **Progressive consent**: One-time prompts with marker files. Never re-ask. Reversible.
 - [ ] **Auto-upgrade**: Version check with cache + snooze backoff. Migration scripts. Inline offer.
@@ -240,7 +242,7 @@ git diff $(git merge-base HEAD main 2>/dev/null || echo HEAD~10) --stat 2>/dev/n
 
 Then read:
 - The plan file (current plan or branch diff)
-- CLAUDE.md for project conventions
+- Applicable project instructions for conventions
 - README.md for current getting started experience
 - Any existing docs/ directory structure
 - package.json or equivalent (what developers will install)
@@ -288,7 +290,7 @@ Before anything else, identify WHO the target developer is. Different developers
 
 Then present concrete persona archetypes based on the detected product type.
 
-AskUserQuestion:
+Ask the user:
 
 > "Before I can evaluate your developer experience, I need to know who your developer IS. Different developers have different DX needs:
 >
@@ -327,7 +329,7 @@ Write a 150-250 word first-person narrative from the persona's perspective. Walk
 
 Use the persona from 0A. Reference real files and content from the pre-review audit. Not hypothetical. Trace the actual path: "I open the README. The first heading is [actual heading]. I scroll down and find [actual install command]. I run it and see..."
 
-Then SHOW it to the user via AskUserQuestion:
+Then SHOW it to the user as a decision prompt:
 
 > "Here's what I think your [persona] developer experiences today:
 >
@@ -341,16 +343,30 @@ Then SHOW it to the user via AskUserQuestion:
 
 **STOP.** Incorporate corrections into the narrative. This narrative becomes a required output section ("Developer Perspective") in the plan file. The implementer should read it and feel what the developer feels.
 
+### Evidence and timing boundaries
+
+Distinguish observed output, documented behavior and predicted friction. Define
+TTHW before comparing products: persona, start state, reading/setup included, and
+first understood useful result. Human onboarding time, automated execution time,
+and a warm snippet timer are different measurements. Compare only equivalent
+boundaries or explain why comparison is limited. Silence in a competitor's docs
+is not evidence that there is no waiting or setup cost.
+
+Carry one decision record across Step 0 and all eight passes: evidence, current
+value, proposed value, approval and scope. Reuse the confirmed persona and target.
+In DX POLISH, improve the existing journey; Hall of Fame examples are lenses, not
+a mandate to add APIs, channels or release policies to earn 10/10.
+
 ### 0C. Competitive DX Benchmarking
 
-Before scoring anything, understand how comparable tools handle DX. Use WebSearch to find real TTHW data and onboarding approaches.
+Before scoring anything, understand how comparable tools handle DX. Use web search to find real TTHW data and onboarding approaches.
 
 Run three searches:
 1. "[product category] getting started developer experience {current year}"
 2. "[closest competitor] developer onboarding time"
 3. "[product category] SDK CLI developer experience best practices {current year}"
 
-If WebSearch is unavailable: "Search unavailable. Using reference benchmarks: Stripe (30s TTHW), Vercel (2min), Firebase (3min), Docker (5min)."
+If web search is unavailable, state the limitation. Treat the Hall of Fame times as illustrations, not measured current benchmarks; use inspected local evidence and leave unknown timings unknown.
 
 Produce a competitive benchmark table:
 
@@ -364,7 +380,7 @@ Tool              | TTHW      | Notable DX Choice          | Source
 YOUR PRODUCT      | [est]     | [from README/plan]         | current plan
 ```
 
-AskUserQuestion:
+Ask the user:
 
 > "Your closest competitors' TTHW:
 > [benchmark table]
@@ -388,7 +404,7 @@ Reference the Pass 1 Hall of Fame examples above for gold standards.
 
 Identify the most likely magical moment for this product type, then present delivery vehicle options with tradeoffs.
 
-AskUserQuestion:
+Ask the user:
 
 > "For your [product type], the magical moment is: [specific moment, e.g., 'seeing their first API response with real data' or 'watching a deployment go live'].
 >
@@ -412,7 +428,7 @@ AskUserQuestion:
 
 How deep should this DX review go?
 
-AskUserQuestion:
+Ask the user:
 
 > "How deep should this DX review go?
 >
@@ -443,7 +459,7 @@ For each stage (Discover, Install, Hello World, Real Usage, Debug, Upgrade):
 
 2. **Identify friction points with evidence.** Not "installation might be hard" but "Step 3 of the README requires Docker to be running, but nothing checks for Docker or tells the developer to install it. A [persona] without Docker will see [specific error or nothing]."
 
-3. **AskUserQuestion per friction point.** One question per friction point found. Do NOT batch multiple friction points into one question.
+3. **Decision prompt per friction point.** One question per friction point found. Do NOT batch multiple friction points into one question.
 
    > "Journey Stage: INSTALL
    >
@@ -494,7 +510,7 @@ T+3:00  [Final state: gave up / succeeded / asked for help]
 
 Ground this in the ACTUAL docs and code from the pre-review audit. Not hypothetical. Reference specific README headings, error messages, and file paths.
 
-AskUserQuestion:
+Ask the user:
 
 > "I roleplayed as your [persona] developer attempting the getting started flow. Here's what confused me:
 >
@@ -524,11 +540,11 @@ Pattern:
 4. Reference the relevant Hall of Fame section above
 5. Fix: Edit the plan to add what's missing
 6. Re-rate: "Now 7/10, still missing [specific gap]"
-7. AskUserQuestion if there's a genuine DX choice to resolve
+7. Ask the user if there's a genuine DX choice to resolve
 8. Fix again until 10 or user says "good enough, move on"
 
 **Mode-specific behavior:**
-- **DX EXPANSION:** After fixing to 10, also ask "What would make this dimension best-in-class? What would make [persona] rave about it?" Present expansions as individual opt-in AskUserQuestions.
+- **DX EXPANSION:** After fixing to 10, also ask "What would make this dimension best-in-class? What would make [persona] rave about it?" Present expansions as individual opt-in user decisions.
 - **DX POLISH:** Fix every gap. No shortcuts. Trace each issue to specific files/lines.
 - **DX TRIAGE:** Only flag gaps that would block adoption (score below 5). Skip gaps that are nice-to-have (score 5-7).
 
@@ -538,7 +554,7 @@ Pattern:
 
 **Anti-skip rule:** Never condense, abbreviate, or skip any review pass (1-8) regardless of plan type (strategy, spec, code, infra). Every pass exists for a reason. "This is a strategy doc so DX passes don't apply" is always wrong — DX gaps are where adoption breaks down. If a pass genuinely has zero findings, say "No issues found" and move on — but you must evaluate it.
 
-**Anti-shortcut clause:** The plan file is the OUTPUT of the interactive review, not a substitute for it. Writing every finding into one plan write and stopping without firing AskUserQuestion is a failure mode — the model explores, finds issues, and dumps them into a deliverable rather than walking the user through them. If you have ANY non-trivial finding in any review section, the path from finding to completion goes THROUGH AskUserQuestion. Zero findings in every section is the only path that bypasses AskUserQuestion.
+**Anti-shortcut clause:** The plan file is the OUTPUT of the interactive review, not a substitute for it. Writing every finding into one plan write and stopping without asking for a decision is a failure mode — the model explores, finds issues, and dumps them into a deliverable rather than walking the user through them. For each new independent decision, ask and wait before applying its remedy. Reuse prior decisions and delegated authority under the runtime contract; findings already covered by them do not require another question.
 
 ### Pass 1: Getting Started Experience (Zero Friction)
 
@@ -560,7 +576,7 @@ FIX TO 10: Write the ideal getting started sequence. Specify exact commands, exp
 
 Stripe test: Can a [persona from 0A] go from "never heard of this" to "it worked" in one terminal session without leaving the terminal?
 
-**STOP. AskUserQuestion per issue.** Recommend + WHY. Reference the persona.
+**Decision gate:** Ask about each unresolved decision using the runtime contract. Recommend + WHY. Reference the persona.
 
 ### Pass 2: API/CLI/SDK Design (Usable + Useful)
 
@@ -580,7 +596,7 @@ Evaluate:
 
 Good API design test: Can a [persona] use this API correctly after seeing one example?
 
-**STOP. AskUserQuestion per issue.** Recommend + WHY.
+**Decision gate:** Ask about each unresolved decision using the runtime contract. Recommend + WHY.
 
 ### Pass 3: Error Messages & Debugging (Fight Uncertainty)
 
@@ -600,7 +616,7 @@ Also evaluate:
 - **Debug mode**: Verbose output available?
 - **Stack traces**: Useful or internal framework noise?
 
-**STOP. AskUserQuestion per issue.** Recommend + WHY.
+**Decision gate:** Ask about each unresolved decision using the runtime contract. Recommend + WHY.
 
 ### Pass 4: Documentation & Learning (Findable + Learn by Doing)
 
@@ -616,7 +632,7 @@ Evaluate:
 - **Versioning**: Docs match the version dev is using?
 - **Tutorials vs references**: Both exist?
 
-**STOP. AskUserQuestion per issue.** Recommend + WHY.
+**Decision gate:** Ask about each unresolved decision using the runtime contract. Recommend + WHY.
 
 ### Pass 5: Upgrade & Migration Path (Credible)
 
@@ -629,7 +645,7 @@ Evaluate:
 - **Codemods**: Automated migration scripts?
 - **Versioning strategy**: Semantic versioning? Clear policy?
 
-**STOP. AskUserQuestion per issue.** Recommend + WHY.
+**Decision gate:** Ask about each unresolved decision using the runtime contract. Recommend + WHY.
 
 ### Pass 6: Developer Environment & Tooling (Valuable + Accessible)
 
@@ -647,7 +663,7 @@ Evaluate:
 - **Local env reproducibility**: Works across OS, package managers, containers, proxies?
 - **Observability/testability**: Dry-run mode? Verbose output? Sample apps? Fixtures?
 
-**STOP. AskUserQuestion per issue.** Recommend + WHY.
+**Decision gate:** Ask about each unresolved decision using the runtime contract. Recommend + WHY.
 
 ### Pass 7: Community & Ecosystem (Findable + Desirable)
 
@@ -661,7 +677,7 @@ Evaluate:
 - **Contributing guide**: Process clear?
 - **Pricing transparency**: No surprise bills?
 
-**STOP. AskUserQuestion per issue.** Recommend + WHY.
+**Decision gate:** Ask about each unresolved decision using the runtime contract. Recommend + WHY.
 
 ### Pass 8: DX Measurement & Feedback Loops (Implement + Refine)
 
@@ -674,7 +690,7 @@ Evaluate:
 - **Friction audits**: Periodic reviews planned?
 - **Post-launch measurement**: Will you be able to measure reality vs. plan?
 
-**STOP. AskUserQuestion per issue.** Recommend + WHY.
+**Decision gate:** Ask about each unresolved decision using the runtime contract. Recommend + WHY.
 
 ### Appendix: AI Agent Skill DX Checklist
 
@@ -682,18 +698,18 @@ Evaluate:
 
 This is NOT a scored pass. It's a checklist of proven patterns. Reference the checklist in the Hall of Fame section above. Check each item. For any unchecked item, explain what's missing and suggest the fix.
 
-**STOP. AskUserQuestion for any item that requires a design decision.**
+**Decision gate: Ask about any item that requires a design decision.**
 
 ---
 
 ## CRITICAL RULE — How to ask questions
 
-- **One issue = one AskUserQuestion call.** Never combine multiple issues.
+- **One unresolved decision = one question.** Never combine multiple issues.
 - **Ground every question in evidence.** Reference the persona, competitive benchmark, empathy narrative, or friction trace. Never ask a question in the abstract.
 - **Frame pain from the persona's perspective.** Not "developers would be frustrated" but "[persona from 0A] would hit this at minute [N] of their getting-started flow and [specific consequence: abandon, file an issue, hack a workaround]."
 - Present 2-3 options. For each: effort to fix, impact on developer adoption.
 - **Map to DX First Principles above.** One sentence connecting your recommendation to a specific principle (e.g., "This violates 'zero friction at T0' because [persona] needs 3 extra config steps before their first API call").
-- **Zero findings:** if a section has zero findings, state "No issues, moving on" and proceed. Otherwise, use AskUserQuestion for each gap — a gap with an "obvious fix" is still a gap and still needs user approval before any change lands in the plan.
+- **Zero findings:** if a section has zero findings, state "No issues, moving on" and proceed. Otherwise, ask the user for each gap — apply already authorized follow-through; ask before resolving a new independent choice.
 - Assume the user hasn't looked at this window in 20 minutes. Re-ground every question.
 
 ---
@@ -725,7 +741,7 @@ DX improvements considered and explicitly deferred, with one-line rationale each
 Existing docs, examples, error handling, and DX patterns that the plan should reuse.
 
 ### TODOS.md updates
-After all review passes are complete, present each potential TODO as its own individual AskUserQuestion. Never batch. For DX debt: missing error messages, unspecified upgrade paths, documentation gaps, missing SDK languages. Each TODO gets:
+After all review passes are complete, present each new unresolved TODO decision individually; reuse already accepted scope. Never batch. For DX debt: missing error messages, unspecified upgrade paths, documentation gaps, missing SDK languages. Each TODO gets:
 - **What:** One-line description
 - **Why:** The concrete developer pain it causes
 - **Pros:** What you gain (adoption, retention, satisfaction)
@@ -819,7 +835,7 @@ Rules:
 - If a section had zero findings, emit `_No new tasks from <section>._`
 
 ### Unresolved Decisions
-If any AskUserQuestion goes unanswered, note here. Never silently default.
+If any decision prompt goes unanswered, note here. Never silently default.
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: devex-review
-version: 1.0.0
+version: 1.1.0
 description: |
   Live developer experience audit. Actually TESTS the DX: navigates docs, tries
   the getting started flow, times TTHW, screenshots error messages, evaluates
@@ -17,6 +17,8 @@ allowed-tools:
   - AskUserQuestion
   - WebSearch
 ---
+
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
 
 # /devex-review: Live Developer Experience Audit
 
@@ -92,6 +94,15 @@ Internalize these; don't enumerate them.
 
 Stripe (API ergonomics + error messages), Vercel (deploy magic), Tailwind (docs + playground), Next.js (zero-config defaults with escape hatches), TypeScript (gradual adoption), Rust (compiler errors with fixes), Elm (error messages that teach), SwiftUI (progressive disclosure). When scoring a dimension, ask: what does the gold-standard product do differently here, and why does it land?
 
+## Evidence boundaries
+
+Record fresh-start human onboarding separately from timed automation. A link
+present in docs proves discoverability, not that the linked service works. Mark
+unvisited destinations and unavailable environments INFERRED or UNTESTED.
+Reuse an authorized authenticated browser session where available; if login blocks
+the audit, ask the user to sign in interactively or narrow the tested scope.
+Do not claim CLI, email verification or offline behavior was browser-tested.
+
 ## Scope Declaration
 
 Browse/web access can test web-accessible surfaces: docs pages, API playgrounds, web dashboards, signup flows, interactive tutorials, error pages.
@@ -104,7 +115,7 @@ For untestable dimensions, use bash (for CLI `--help`, README, CHANGELOG) or mar
 
 ## Step 0: Target Discovery
 
-1. Read `CLAUDE.md` for project URL, docs URL, CLI install command
+1. Read applicable project instructions for project URL, docs URL, CLI install command
 2. Read `README.md` for getting started instructions
 3. Read `package.json` (or equivalent) for install commands
 4. Detect platform and base branch:
@@ -114,7 +125,7 @@ git remote get-url origin 2>/dev/null
 gh repo view --json defaultBranchRef -q .defaultBranchRef.name 2>/dev/null
 ```
 
-If URLs or product surfaces are missing, AskUserQuestion: "What's the URL for the docs/product I should test? Is this a CLI, SDK, web app, or API?"
+If URLs or product surfaces are missing, ask the user: "What's the URL for the docs/product I should test? Is this a CLI, SDK, web app, or API?"
 
 **STOP** until you have: product type, primary surface (docs URL / install command), and target persona.
 
@@ -135,7 +146,7 @@ TOTAL: [N steps, M minutes]
 
 Compare against TTHW benchmarks. Score 0-10 using the gap method.
 
-**STOP. AskUserQuestion per issue.**
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ---
 
@@ -149,7 +160,7 @@ Test what you can:
 
 Score 0-10.
 
-**STOP. AskUserQuestion per issue.**
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ---
 
@@ -164,7 +175,7 @@ Screenshot each error. Score against the **three-tier model**: does the error na
 
 Score 0-10.
 
-**STOP. AskUserQuestion per issue.**
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ---
 
@@ -178,7 +189,7 @@ Navigate the docs structure:
 
 Screenshot key findings. Score 0-10.
 
-**STOP. AskUserQuestion per issue.**
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ---
 
@@ -192,7 +203,7 @@ Read via bash:
 
 Score 0-10. Evidence: INFERRED from files.
 
-**STOP. AskUserQuestion per issue.**
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ---
 
@@ -207,7 +218,7 @@ Read via bash:
 
 Score 0-10. Evidence: INFERRED from files.
 
-**STOP. AskUserQuestion per issue.**
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ---
 
@@ -221,7 +232,7 @@ Inspect:
 
 Score 0-10. Evidence: TESTED where web-accessible, INFERRED otherwise.
 
-**STOP. AskUserQuestion per issue.**
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ---
 
@@ -235,7 +246,7 @@ Check for feedback mechanisms:
 
 Score 0-10. Evidence: INFERRED from files/pages.
 
-**STOP. AskUserQuestion per issue.**
+**Decision gate:** Ask about each unresolved decision using the runtime contract.
 
 ---
 
@@ -301,6 +312,6 @@ After the audit, recommend:
 - NUMBER issues (1, 2, 3...) and LETTERS for options (A, B, C...).
 - Rate every dimension with evidence source (TESTED / PARTIAL / INFERRED).
 - Screenshots are the gold standard. File references are acceptable. Guesses are not.
-- One sentence max per option in AskUserQuestion.
+- One sentence max per option in a decision prompt.
 - After each section, pause and wait for feedback.
 - Use **CRITICAL GAP** / **WARNING** / **OK** for scannability.

@@ -32,6 +32,8 @@ before.defaults
 # Build
 # --------------------
 build
+__pycache__/
+*.pyc
 
 # --------------------
 # Generated AI provider installs

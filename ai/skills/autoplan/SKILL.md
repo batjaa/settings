@@ -1,6 +1,6 @@
 ---
 name: autoplan
-version: 1.0.0
+version: 1.1.0
 description: |
   Auto-review pipeline. Chains the CEO, design, and eng plan reviews sequentially
   and auto-decides intermediate questions using 6 decision principles. Surfaces
@@ -18,11 +18,13 @@ allowed-tools:
   - AskUserQuestion
 ---
 
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
+
 # Autoplan — Auto-Review Pipeline
 
 One command. Rough plan in, fully reviewed plan out.
 
-Autoplan runs the full CEO, design, and eng plan reviews at full depth — same rigor, same sections, same methodology as running each review manually. The only difference: intermediate AskUserQuestion calls are auto-decided using the 6 principles below. Taste decisions (where reasonable people could disagree) are surfaced at a final approval gate.
+Autoplan runs the full CEO, design, and eng plan reviews at full depth — same rigor, same sections, same methodology as running each review manually. The only difference: delegated intermediate decisions use the six principles below. Taste decisions (where reasonable people could disagree) are surfaced at a final approval gate.
 
 The three sibling skills this depends on:
 - the `plan-ceo-review` skill (strategy & scope)
@@ -35,7 +37,7 @@ Read each from disk and follow it at full depth. Skip only the sub-sections expl
 
 ## The 6 Decision Principles
 
-These rules auto-answer every intermediate question:
+These rules resolve delegated intermediate decisions. Reserved decisions below take precedence.
 
 1. **Choose completeness** — Ship the whole thing. Pick the approach that covers more edge cases.
 2. **Fix the blast radius** — Fix everything in the files this plan modifies + their direct importers. Auto-approve expansions that are in blast radius AND < 1 day of effort (< 5 files, no new infra).
@@ -55,10 +57,10 @@ These rules auto-answer every intermediate question:
 
 Every auto-decision is classified:
 
-**Mechanical** — one clearly right answer. Auto-decide silently.
+**Mechanical** — one clearly right answer within delegated scope. Decide without a question and record the rationale.
 Examples: run evals (always yes), reduce scope on a complete plan (always no).
 
-**Taste** — reasonable people could disagree. Auto-decide with recommendation, but surface at the final gate. Three natural sources:
+**Taste** — reasonable people could disagree. Record a provisional recommendation, not an approval, and surface it at the final gate. Mark dependent analysis conditional until the user selects or accepts it. Three natural sources:
 1. **Close approaches** — top two are both viable with different tradeoffs.
 2. **Borderline scope** — in blast radius but 3-5 files, or ambiguous radius.
 3. **Reviewer disagreements** — an external reviewer recommends differently and has a valid point.
@@ -74,7 +76,7 @@ User Challenges go to the final approval gate with richer context than taste dec
 
 The user's original direction is the default. The analysis must make the case for change, not the other way around.
 
-**Exception:** If the change is flagged as a security vulnerability or feasibility blocker (not a preference), the AskUserQuestion framing explicitly warns: "This is a security/feasibility risk, not just a preference." The user still decides, but the framing is appropriately urgent.
+**Exception:** If the change is flagged as a security vulnerability or feasibility blocker (not a preference), the decision prompt framing explicitly warns: "This is a security/feasibility risk, not just a preference." The user still decides, but the framing is appropriately urgent.
 
 ---
 
@@ -88,17 +90,19 @@ Between each phase, emit a phase-transition summary and verify that all required
 
 ## What "Auto-Decide" Means
 
-Auto-decide replaces the USER'S judgment with the 6 principles. It does NOT replace the ANALYSIS. Every section in each loaded review skill must still be executed at the same depth as the interactive version. The only thing that changes is who answers the AskUserQuestion: you do, using the 6 principles, instead of the user.
+Auto-decide replaces the USER'S judgment with the 6 principles. It does NOT replace the ANALYSIS. Every section in each loaded review skill must still be executed at the same depth as the interactive version. The only thing that changes is who answers the decision prompt: you do, using the 6 principles, instead of the user.
 
-**Two exceptions — never auto-decided:**
+**Reserved decisions — never treat a recommendation as approval:**
 1. Premises (Phase 1) — require human judgment about what problem to solve.
-2. User Challenges — when the analysis concludes the user's stated direction should change. The user always has context the review lacks. See Decision Classification above.
+2. User Challenges — changes to the user’s stated direction require their actual answer.
+3. Taste choices — recommendations stay provisional until accepted at the final gate.
+4. Final plan approval — present the concrete reviewed plan and obtain or reuse explicit approval of that exact version.
 
 **You MUST still:**
 - READ the actual code, diffs, and files each section references
 - PRODUCE every output the section requires (diagrams, tables, registries, artifacts)
 - IDENTIFY every issue the section is designed to catch
-- DECIDE each issue using the 6 principles (instead of asking the user)
+- RESOLVE delegated issues using the six principles; record reserved choices as pending
 - LOG each decision in the audit trail
 
 **You MUST NOT:**
@@ -146,19 +150,19 @@ Then prepend a one-line HTML comment to the plan file:
 
 ### Step 2: Read context
 
-- Read CLAUDE.md, TODOS.md, `git log -30`, `git diff <base>..HEAD --stat` against the base branch
+- Read applicable project instructions, TODOS.md, `git log -30`, `git diff <base>..HEAD --stat` against the base branch
 - Detect UI scope: grep the plan for view/rendering terms (component, screen, form, button, modal, layout, dashboard, sidebar, nav, dialog). Require 2+ matches. Exclude false positives ("page" alone, "UI" in acronyms).
 
 ### Step 3: Load review skills from disk
 
-Read each file using the Read tool:
-- `~/.claude/skills/plan-ceo-review/SKILL.md`
-- `~/.claude/skills/plan-design-review/SKILL.md` (only if UI scope detected)
-- `~/.claude/skills/plan-eng-review/SKILL.md`
+Read each file using available file-reading tools:
+- the `plan-ceo-review` skill from the session catalog
+- the `plan-design-review` skill from the session catalog (only if UI scope detected)
+- the `plan-eng-review` skill from the session catalog
 
 **Section skip list — when following a loaded review skill, SKIP these sub-sections (already handled by autoplan or not applicable here):**
 - Any preamble/setup sections
-- AskUserQuestion formatting guides
+- decision prompt formatting guides
 - Step 0 base-branch detection
 - Plan File Review Report scaffolding
 - Outside-voice / independent-challenge sub-sections
@@ -172,12 +176,12 @@ Output: "Here's what I'm working with: [plan summary]. UI scope: [yes/no]. Loade
 ## Phase 1: CEO Review (Strategy & Scope)
 
 Follow the plan-ceo-review skill — all sections, full depth.
-Override: every AskUserQuestion → auto-decide using the 6 principles.
+Override: resolve delegated decisions using the six principles; the reserved decisions above remain pending until actually answered.
 
 **Override rules:**
 - Mode selection: SELECTIVE EXPANSION
-- Premises: accept reasonable ones (P6), challenge only clearly wrong ones
-- **GATE: Present premises to user for confirmation** — this is the ONE AskUserQuestion that is NOT auto-decided in Phase 1. Premises require human judgment.
+- Premises: recommend accepting reasonable ones (P6), challenge unsupported ones; the recommendation is not user confirmation
+- **GATE: Reuse an existing explicit premise confirmation; otherwise present premises for confirmation** — this is the ONE decision prompt that is NOT auto-decided in Phase 1. Premises require human judgment.
 - Alternatives: pick highest completeness (P1). If tied, pick simplest (P5). If top 2 are close → mark TASTE DECISION.
 - Scope expansion: in blast radius + <1d effort → approve (P2). Outside → defer to TODOS.md (P3). Duplicates → reject (P4). Borderline (3-5 files) → mark TASTE DECISION.
 - All 10 review sections: run fully, auto-decide each issue, log every decision.
@@ -224,7 +228,7 @@ Do NOT begin Phase 2 until all Phase 1 outputs are written to the plan file and 
 ## Phase 2: Design Review (conditional — skip if no UI scope)
 
 Follow the plan-design-review skill — all dimensions, full depth.
-Override: every AskUserQuestion → auto-decide using the 6 principles.
+Override: resolve delegated decisions using the six principles; the reserved decisions above remain pending until actually answered.
 
 **Override rules:**
 - Focus areas: all relevant dimensions (P1)
@@ -249,10 +253,10 @@ Override: every AskUserQuestion → auto-decide using the 6 principles.
 ## Phase 3: Engineering Review
 
 Follow the plan-eng-review skill — all sections, full depth.
-Override: every AskUserQuestion → auto-decide using the 6 principles.
+Override: resolve delegated decisions using the six principles; the reserved decisions above remain pending until actually answered.
 
 **Override rules:**
-- Scope challenge: never reduce (P2)
+- Scope challenge: do not independently reduce the user’s accepted scope (P2)
 - Architecture choices: explicit over clever (P5). Disagreements with valid reasoning → TASTE DECISION. Scope changes the analysis concludes the user should accept → USER CHALLENGE.
 - Evals: always include all relevant suites (P1)
 - TODOS.md: collect all deferred scope expansions from Phase 1, auto-write
@@ -263,23 +267,23 @@ Override: every AskUserQuestion → auto-decide using the 6 principles.
 
 2. Section 1 (Architecture): Produce ASCII dependency graph showing new components and their relationships to existing ones. Evaluate coupling, scaling, security.
 
-3. Section 2 (Code Quality): Identify DRY violations, naming issues, complexity. Reference specific files and patterns. Auto-decide each finding.
+3. Run Sections 2–5: Error & Rescue Map, Security & Threat Model, Data Flow &
+   Interaction Edge Cases, and Code Quality. Produce each required map and findings.
 
-4. **Section 3 (Test Review) — NEVER SKIP OR COMPRESS.**
-   This section requires reading actual code, not summarizing from memory.
-   - Read the diff or the plan's affected files
-   - Build the test diagram: list every NEW UX flow, data flow, codepath, and branch
-   - For EACH item in the diagram: what type of test covers it? Does one exist? Gaps?
-   - For LLM/prompt changes: which eval suites must run?
-   - Auto-deciding test gaps means: identify the gap → decide whether to add a test or defer (with rationale and principle) → log the decision. It does NOT mean skipping the analysis.
+4. **Section 6 (Test Review) — never skip.** Read the affected code and existing
+   tests. Map new codepaths, branches, user flows and error states to coverage.
+   Distinguish current evidence from proposed tests; log each gap's disposition.
+   Prompt/workflow changes need behavioral evaluations where relevant.
 
-5. Section 4 (Performance): Evaluate N+1 queries, memory, caching, slow paths.
+5. Run Sections 7–10: Performance, Observability, Deployment & Rollout, and Long-Term
+   Trajectory. Run Section 11 (Design & UX) when UI scope applies. Auto-decisions
+   resolve findings, not the requirement to evaluate and document every section.
 
 **Mandatory outputs from Phase 3:**
 - "NOT in scope" section
 - "What already exists" section
 - Architecture ASCII diagram (Section 1)
-- Test diagram mapping codepaths to coverage (Section 3)
+- Test diagram mapping codepaths to coverage (Section 6)
 - Failure modes registry with critical gap flags
 - Completion Summary (the full summary from the Eng skill)
 - TODOS.md updates (collected from all phases)
@@ -290,9 +294,26 @@ Override: every AskUserQuestion → auto-decide using the 6 principles.
 
 ---
 
+## Close each phase before advancing
+
+Read back the current saved plan and compare it with accepted requirements,
+conditions, tests and the phase's required outputs. File hashes or a successful
+write do not establish semantic completeness. Repair omissions and repeat readback
+of changed output before declaring the phase complete.
+
+Keep pending and declined choices distinct from accepted requirements. A disabled
+or unavailable reviewer earns no independent-review credit; incomplete reviewer
+work remains incomplete. Publish a brief phase report in the conversation, then
+continue to the next phase without asking permission to continue.
+
+User constraints and User Challenges take precedence over expansion/completeness
+principles. Small in-scope improvements may be delegated; changing the user's
+explicit structure or scope remains a user choice. Reuse the premise confirmation
+across retries and context compaction unless new evidence changes its assumptions.
+
 ## Decision Audit Trail
 
-After each auto-decision, append a row to the plan file using Edit:
+After each auto-decision, append a row to the plan file using available file-editing tools:
 
 ```markdown
 <!-- AUTONOMOUS DECISION LOG -->
@@ -302,7 +323,7 @@ After each auto-decision, append a row to the plan file using Edit:
 |---|-------|----------|----------------|-----------|-----------|----------|
 ```
 
-Write one row per decision incrementally (via Edit). This keeps the audit on disk, not accumulated in conversation context.
+Write one row per decision incrementally (by editing the file). This keeps the audit on disk, not accumulated in conversation context.
 
 ---
 
@@ -344,7 +365,7 @@ If ANY checkbox above is missing, go back and produce the missing output. Max 2 
 
 **STOP here and present the final state to the user.**
 
-Present as a message, then use AskUserQuestion:
+Present as a message, then ask the user:
 
 ```
 ## Autoplan Review Complete
@@ -394,8 +415,8 @@ I recommend [X] — [principle]. But [Y] is also viable:
 - 1-7 taste decisions: flat list
 - 8+: group by phase. Add warning: "This plan had unusually high ambiguity ([N] taste decisions). Review carefully."
 
-AskUserQuestion options:
-- A) Approve as-is (accept all recommendations)
+decision prompt options:
+- A) Approve the presented plan and listed taste recommendations (original directions remain unless a challenge was explicitly accepted)
 - B) Approve with overrides (specify which taste decisions to change)
 - B2) Approve with user challenge responses (accept or reject each challenge)
 - C) Interrogate (ask about any specific decision)
@@ -403,8 +424,9 @@ AskUserQuestion options:
 - E) Reject (start over)
 
 **Option handling:**
-- A: mark APPROVED, suggest next step (ship the plan)
+- A: mark the concrete presented plan APPROVED; do not count unresolved User Challenges as accepted or invent changes to original directions. Suggest the next step within existing authorization.
 - B: ask which overrides, apply, re-present gate
+- B2: resolve each named User Challenge from the actual answer, retain original directions for unanswered challenges, update affected phases and re-present the concrete plan.
 - C: answer freeform, re-present gate
 - D: make changes, re-run affected phases (scope → Phase 1, design → Phase 2, arch/tests → Phase 3). Max 3 cycles.
 - E: start over
@@ -414,7 +436,7 @@ AskUserQuestion options:
 ## Important Rules
 
 - **Never abort.** The user chose autoplan. Respect that choice. Surface all taste decisions, never redirect to interactive review.
-- **Two gates.** The non-auto-decided AskUserQuestions are: (1) premise confirmation in Phase 1, and (2) User Challenges — when the analysis concludes the user's stated direction should change. Everything else is auto-decided using the 6 principles.
+- **Reserved decisions.** Reuse or obtain premise confirmation; keep User Challenges and taste choices for the user; present the final concrete plan for approval. Other decisions follow the six principles within the accepted scope.
 - **Log every decision.** No silent auto-decisions. Every choice gets a row in the audit trail.
 - **Full depth means full depth.** Do not compress or skip sections from the loaded review skills (except the skip list in Phase 0). "Full depth" means: read the code the section asks you to read, produce the outputs the section requires, identify every issue, and decide each one. A one-sentence summary of a section is not "full depth" — it is a skip. If you catch yourself writing fewer than 3 sentences for any review section, you are likely compressing.
 - **Artifacts are deliverables.** Test diagram, failure modes registry, error/rescue table, ASCII diagrams — these must exist on disk or in the plan file when the review completes. If they don't exist, the review is incomplete.

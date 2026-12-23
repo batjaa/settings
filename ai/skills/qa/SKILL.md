@@ -1,6 +1,6 @@
 ---
 name: qa
-version: 1.0.0
+version: 1.1.0
 description: |
   Systematically QA test a web application and fix bugs found. Drives a real
   browser through every interaction a user would touch, captures evidence,
@@ -21,6 +21,8 @@ allowed-tools:
   - AskUserQuestion
   - WebSearch
 ---
+
+**Runtime:** Read [the interaction and capability contract](../../SKILL-RUNTIME.md) before following this workflow.
 
 # QA: Test → Fix → Verify
 
@@ -52,7 +54,7 @@ If no URL is given and you're on a feature branch, automatically enter **diff-aw
 git status --porcelain
 ```
 
-If the output is non-empty (working tree is dirty), **STOP** and use AskUserQuestion:
+If the output is non-empty (working tree is dirty), **STOP** and ask the user:
 
 "Your working tree has uncommitted changes. QA needs a clean tree so each bug fix gets its own atomic commit."
 
@@ -242,7 +244,7 @@ Sort all discovered issues by severity, then decide which to fix based on the se
 
 Mark issues that cannot be fixed from source code (third-party widget bugs, infrastructure issues) as "deferred" regardless of tier.
 
-**STOP. AskUserQuestion per issue if the triage is ambiguous** — e.g., a medium-severity issue you suspect requires a substantial refactor. Confirm scope before entering the fix loop.
+**Decision gate: Ask about each unresolved issue if the triage is ambiguous** — e.g., a medium-severity issue you suspect requires a substantial refactor. Confirm scope before entering the fix loop.
 
 ---
 
@@ -352,7 +354,7 @@ WTF-LIKELIHOOD:
   Touching unrelated files:   +20%
 ```
 
-**If WTF > 20%:** STOP immediately. Show the user what you've done so far. **AskUserQuestion** whether to continue.
+**If WTF > 20%:** STOP immediately. Show the user what you've done so far. **Decision prompt** whether to continue.
 
 **Hard cap: 50 fixes.** After 50 fixes, stop regardless of remaining issues.
 
@@ -522,11 +524,19 @@ If the repo has a `TODOS.md`:
 
 ---
 
+## Reproduction evidence and retests
+
+Use the original issue's screenshot and reproduction steps as the before evidence.
+After a fix, reload and repeat that same flow; capture the after screenshot and
+compare observable state and console/network errors with the baseline. A successful
+navigation alone does not verify the reported bug. Record unavailable browser or
+authentication checks as untested. Keep evidence from distinct runs identifiable.
+
 ## Operating Rules
 
-1. **Clean working tree required.** If dirty, AskUserQuestion to offer commit/stash/abort before proceeding.
+1. **Clean working tree required.** If dirty, ask the user to choose commit/stash/abort before proceeding.
 2. **One commit per fix.** Never bundle multiple fixes into one commit.
 3. **Only modify tests when generating regression tests in Phase 8e.5.** Never modify CI configuration. Never modify existing tests — only create new test files.
 4. **Revert on regression.** If a fix makes things worse, `git revert HEAD` immediately.
-5. **Self-regulate.** Follow the WTF-likelihood heuristic. When in doubt, stop and AskUserQuestion.
+5. **Self-regulate.** Follow the WTF-likelihood heuristic. When in doubt, stop and ask the user.
 6. **Evidence over assertion.** Every issue needs a screenshot or console log. Every fix needs a before/after pair.
