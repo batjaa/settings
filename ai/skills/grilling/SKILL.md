@@ -11,9 +11,10 @@ that depend on it. The **frontier** contains only decisions whose prerequisites
 are settled. Choose the question that unblocks the most useful next discussion,
 give your recommended answer, and wait for the user's reply.
 
-**Ask one question at a time.** After each answer, recompute the frontier. Do not
-ask downstream questions while their prerequisites are unknown. Keep settled
-choices and unresolved branches visible so nothing silently disappears.
+**Ask one question at a time.** Word it so that "yes" accepts your recommended
+answer. After each answer, recompute the frontier. Do not ask downstream questions
+while their prerequisites are unknown. Keep settled choices and unresolved branches
+visible so nothing silently disappears.
 
 Finding facts is your job: inspect the codebase, available tools, or primary
 sources instead of asking the user for facts you can look up. Delegate independent

@@ -68,40 +68,49 @@
           "local_contract": "Port compatible improvements in place; preserve local fork voice, startup/builder modes; no promotion."
         }
       },
-      "version": "1.91.2.0"
+      "version": "1.91.2.0",
+      "cherry_picks": [
+        {
+          "commit": "f84c8497940788c4547f0ace8a435bc12e838aa7",
+          "version": "1.113.3.0",
+          "skill": "plan-eng-review",
+          "adopted": "Data model engineering preference",
+          "note": "Single rule only. The other changes since reviewed_commit are not reviewed."
+        }
+      ]
     },
     "mattpocock": {
       "repository": "https://github.com/mattpocock/skills",
-      "reviewed_commit": "c55ee46073ed923f86ce59a5eb3b6d895095d1b7",
+      "reviewed_commit": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
       "skills": {
         "grilling": {
           "path": "skills/productivity/grilling",
-          "source_tree": "f0732035b8b1b60ae39454e4191caef32fa91903",
+          "source_tree": "0c1baffd5df8c711b6cb2c68948d671fbfa745fb",
           "local_contract": "Keep one decision per question; do not adopt batched frontier rounds."
         },
         "tdd": {
           "path": "skills/engineering/tdd",
-          "source_tree": "79288be15c67b849f22b6572056601090fd20913",
+          "source_tree": "c1721392e602fd19c205036c1e79a375ffca7690",
           "local_contract": "Keep spec-agreed seams and implementation-review ownership of refactoring."
         },
         "domain-modeling": {
           "path": "skills/engineering/domain-modeling",
-          "source_tree": "388c9822641805ca2dcd5038e68a1d5282437ee5",
-          "local_contract": "Keep lazy glossary/ADR creation and docs/adr conventions."
+          "source_tree": "90d03a77a5adb39531a69455cbf1f9bf7ef4fcd1",
+          "local_contract": "Keep CONTEXT.md/CONTEXT-MAP.md naming (upstream renamed to GLOSSARY.md), lazy glossary/ADR creation and docs/adr conventions."
         },
         "prototype": {
           "path": "skills/engineering/prototype",
-          "source_tree": "e41d92e171f074a2b6887d8f6faca4a15c83d1ca",
+          "source_tree": "8772a89f74943327faafd692747b6cd778af7cca",
           "local_contract": "Preserve design-explore routing and Tailwind rules; use shareable HTML logic demos."
         },
         "research": {
           "path": "skills/engineering/research",
-          "source_tree": "0a6796c5667e95ed2301ba7381c123b4acb2ae1a",
+          "source_tree": "2f8f36af48796faed5c687c75bb650071631a984",
           "local_contract": "Keep primary-source Markdown findings; sequential fallback when delegation is unavailable."
         },
         "wayfinder": {
           "path": "skills/engineering/wayfinder",
-          "source_tree": "8ec0462658381bd1606d3f9db14ffc67df6a2a43",
+          "source_tree": "d1a09107256c675ba10ad0947ca14f348e68accd",
           "local_contract": "Keep docs/ROADMAP.md modules and one decision per session, not tracker-hosted decision maps."
         },
         "to-spec": {
@@ -111,15 +120,16 @@
         },
         "to-tickets": {
           "path": "skills/engineering/to-tickets",
-          "source_tree": "b32c94e5a51c24ee9c41fcb7fe9ea9fff9af6369",
+          "source_tree": "bf9012dd0781987ec693a52e3820f0dffc954824",
           "local_contract": "Keep tracker abstraction, module parent and child tickets; do not adopt upstream scratch paths or fixed labels."
         },
         "implement": {
           "path": "skills/engineering/implement",
-          "source_tree": "f07d230f645fc9ac390cf13a450bbff12ad791a3",
+          "source_tree": "13f634ff0bde6f39cc7dc02bd775e9b685b70178",
           "local_contract": "Keep one-ticket scope, TDD, implementation-review, commit-and-push and tracker close-out."
         }
-      }
+      },
+      "reviewed_at": "2026-12-23"
     }
   }
 }

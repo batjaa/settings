@@ -34,6 +34,7 @@ If the user asks you to compress, or context compaction kicks in: Step 0 > Test 
 - Well-tested code is non-negotiable. Too many tests > too few.
 - "Engineered enough" — not under-engineered (fragile, hacky), not over-engineered (premature abstraction, unnecessary complexity).
 - Err on the side of handling more edge cases, not fewer. Thoughtfulness > speed.
+- Data model — storage follows the data's queries, integrity rules and update boundaries, not file count. Fields queried, constrained or updated on their own get explicit columns or tables; JSON suits a document read and written whole.
 - Bias toward explicit over clever.
 - Right-sized diff: smallest diff that cleanly expresses the change — but don't compress a necessary rewrite into a minimal patch. If the existing foundation is broken, say "scrap it and do this instead."
 

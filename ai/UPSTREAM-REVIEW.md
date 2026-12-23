@@ -6,6 +6,30 @@ Exact source directories and tree hashes are in [upstreams.json](upstreams.json)
 These are curated forks, not wholesale mirrors. Local workflow choices take
 precedence over incompatible upstream changes.
 
+## Update — 2026-12-23
+
+The sections after this one describe the 2026-09-27 refresh.
+
+**Matt Pocock:** reviewed in full through
+[9ea1c1c1](https://github.com/mattpocock/skills/commit/9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280).
+Eight of the nine imported skills changed; to-spec did not.
+
+| Skill | Adopted | Not adopted |
+|---|---|---|
+| grilling | Word each question so "yes" accepts the recommendation | Batch-round and subagent wording |
+| tdd | Mock drift anti-pattern | Per-seam catches/misses notes |
+| domain-modeling | Qualify generic nouns | Rename of CONTEXT.md to GLOSSARY.md, which would strand existing repositories; bolding terms inside definitions; deleting superseded ADRs instead of marking their status |
+| implement | None | Commit before review; the local gate reviews first |
+| to-tickets | None | Omitting Blocked by lines when native edges exist; local tickets always carry them |
+| wayfinder | None | Tracker-hosted map changes; the local roadmap is Markdown |
+| prototype, research | None | Shortened pointers and fresh-context subagent wording |
+
+**gstack:** one rule cherry-picked from
+[1.113.3.0](https://github.com/garrytan/gstack/commit/f84c8497940788c4547f0ace8a435bc12e838aa7):
+the data-model preference in plan-eng-review. This was not a full review. All 11
+imported skills changed upstream, and the reviewed revision stays at 1.91.2.0, so
+the next refresh must still compare from there.
+
 ## gstack: 11 existing skills reviewed and refreshed
 
 | Skill | Ported or reconciled | Preserved / excluded |
